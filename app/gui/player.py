@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout
 
@@ -19,6 +19,8 @@ from app.gui.synclogic import TapSync
 
 
 class PlayerBar(QFrame):
+    changed = Signal()
+
     def __init__(self, notify, parent=None, settings=None, output_dir=None, tasks=None) -> None:
         super().__init__(parent)
         surface(self)
@@ -88,6 +90,7 @@ class PlayerBar(QFrame):
             lambda s: self.play_button.setText("Pause" if s == QMediaPlayer.PlaybackState.PlayingState else "Play"))
         self.media.mediaStatusChanged.connect(
             lambda s: s == QMediaPlayer.MediaStatus.EndOfMedia and not self.syncing and self.playlist.step(1) and self._start())
+        self.media.playbackStateChanged.connect(lambda _s: self.changed.emit())
         self.media.errorOccurred.connect(lambda _e, text: self.notify(f"Cannot play: {text}"))
         return True
 
@@ -125,6 +128,7 @@ class PlayerBar(QFrame):
             pixmap = pixmap.scaled(48, 48, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self.cover.setPixmap(pixmap)
         self._song = title
+        self.changed.emit()
         if self.lyrics_window is not None:
             self.lyrics_window.set_lines(title, self._lines)
         self.show()

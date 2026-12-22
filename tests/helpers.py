@@ -8,7 +8,7 @@ from app.core.logging_setup import shutdown_logging
 class TempHome(unittest.TestCase):
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
+        self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.home = self._tmp.name
         self._old = os.environ.get("UTABAKO_HOME")
         os.environ["UTABAKO_HOME"] = self.home

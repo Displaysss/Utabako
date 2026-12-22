@@ -43,7 +43,7 @@ def check_input(text: str):
             raise ValueError("that list needs a login (liked videos, watch later) and cannot be read")
         if link.is_mix:
             raise ValueError("that is an endless radio/mix, not a list of songs")
-        raise ValueError("playlist links are not expanded yet (planned for step 9): add the songs one by one")
+        raise ValueError("playlist links are not expanded yet: add the songs one by one")
     if link.kind == "album":
         raise ValueError("album pages are not expanded yet: add the songs one by one")
     if link.kind == "channel":

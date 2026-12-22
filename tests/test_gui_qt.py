@@ -125,7 +125,7 @@ class SharedComponentsTest(QtCase):
         artwork = MediaArtwork(72)
         self.assertEqual(artwork.size().width(), 72)
         self.assertFalse(artwork.has_artwork)
-        self.assertEqual(artwork.text(), "")
+        self.assertEqual(artwork.text(), "♪")
         pixmap = QPixmap(120, 80)
         pixmap.fill(QColor("#336699"))
         artwork.set_artwork(pixmap)
@@ -306,7 +306,7 @@ class WindowTest(QtCase):
 
         svc, win = self.make_window()
         shortcuts = {s.key().toString(): s for s in win.findChildren(QShortcut)}
-        self.assertEqual({f"Ctrl+{i}" for i in range(1, 6)} | {"Ctrl+Tab", "Ctrl+Shift+Tab"}, set(shortcuts))
+        self.assertEqual({f"Ctrl+{i}" for i in range(1, 6)} | {"Ctrl+Tab", "Ctrl+Shift+Tab", "Ctrl+M"}, set(shortcuts))
         with mock.patch.object(svc, "tool_report", return_value={"ffmpeg": ToolInfo("ffmpeg"), "js_runtime": ToolInfo("deno"), "yt_dlp": None}):
             shortcuts["Ctrl+3"].activated.emit()
             self.assertEqual(win.current_page, "queue")
@@ -377,7 +377,7 @@ class WindowTest(QtCase):
         svc.add_inputs(["a - b"])
         self.assertTrue(pump(self.app, lambda: page.table.rowCount() == 1 and page.table.item(0, 2).text() == "Done"))
         self.assertIn("Done Song", page.table.item(0, 1).text())
-        self.assertEqual(win.queue_summary.text(), "Queue idle")
+        self.assertEqual(win.queue_summary.text(), "QUEUE\nQueue idle")
 
     def test_hidden_queue_page_catches_up_when_shown(self):
         svc, win = self.make_window()
@@ -443,7 +443,7 @@ class WindowTest(QtCase):
         self.assertIn("1 running", win.windowTitle())
         gate.set()
         self.assertTrue(pump(self.app, lambda: win.windowTitle() == "Utabako"))
-        self.assertEqual(win.queue_summary.text(), "Queue idle")
+        self.assertEqual(win.queue_summary.text(), "QUEUE\nQueue idle")
 
     def test_errors_show_in_the_status_bar(self):
         svc, win = self.make_window()
@@ -843,7 +843,8 @@ class AppearancePanelTest(QtCase):
         _svc, win, panel = self.make_window()
         win.resize(1200, 760)
         self.assertTrue(pump(self.app, lambda: not panel.stacked))
-        win.resize(900, 600)
+        win.setMinimumSize(0, 0)
+        win.resize(640, 600)
         self.assertTrue(pump(self.app, lambda: panel.stacked))
         win.resize(1200, 760)
         self.assertTrue(pump(self.app, lambda: not panel.stacked))

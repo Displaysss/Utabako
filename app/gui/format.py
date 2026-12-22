@@ -71,6 +71,17 @@ def progress_text(row: JobRow) -> str:
     return "  ·  ".join(parts)
 
 
+def bar_percent(row: JobRow) -> float | None:
+    st = JobState(row.state)
+    if st in (JobState.QUEUED, JobState.DONE, JobState.FAILED, JobState.CANCELLED):
+        return None
+    if st == JobState.DOWNLOADING:
+        return 100.0 if row.stage == "converting" else (row.percent or 0.0)
+    if st == JobState.SYNCING:
+        return row.percent or 0.0
+    return 100.0
+
+
 def status_line(status: QueueStatus) -> str:
     text = status.summary()
     if status.failed:

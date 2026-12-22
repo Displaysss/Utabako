@@ -5,8 +5,21 @@ from typing import Callable
 
 from PySide6.QtCore import QTimer, QByteArray, QEvent, QSize, Qt, Signal
 from PySide6.QtGui import QCloseEvent, QKeySequence, QResizeEvent, QShortcut, QPalette, QPixmap
-from PySide6.QtWidgets import (QBoxLayout, QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
-                               QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QApplication,
+    QBoxLayout,
+    QButtonGroup,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QSystemTrayIcon,
+    QVBoxLayout,
+    QWidget,
+)
 
 from app import APP_NAME
 from app.core.meta import links
@@ -23,6 +36,9 @@ from app.gui.tasks import TaskRunner
 from app.gui.theme import appearance
 from app.gui.theme.backdrop import Backdrop
 from app.gui.theme.manager import ThemeManager
+from app.gui.mini import MiniPlayer
+from app.gui.pages.base import secondary
+from app.gui.traylogic import tray_message
 from app.gui.widgets import ASSETS, BackgroundRoot, SidebarFrame, ThemeSwitch
 
 log = logging.getLogger(__name__)
@@ -93,6 +109,16 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+Tab"), self, activated=lambda: self.go(nav.neighbour(self._current, 1)))
         QShortcut(QKeySequence("Ctrl+Shift+Tab"), self, activated=lambda: self.go(nav.neighbour(self._current, -1)))
 
+        self._mini = None
+        self._last_status = None
+        self.tray = None
+        if QSystemTrayIcon.isSystemTrayAvailable():
+            self.tray = QSystemTrayIcon(QApplication.windowIcon(), self)
+            self.tray.setToolTip(APP_NAME)
+            self.tray.activated.connect(self._tray_clicked)
+            self.tray.messageClicked.connect(self.show_full)
+            self.tray.show()
+        QShortcut(QKeySequence("Ctrl+M"), self, activated=self.show_mini)
         self.bridge.queue_changed.connect(self.refresh_status)
         self.bridge.settings_changed.connect(self.refresh_status)
         self.bridge.settings_changed.connect(self._on_settings_changed)
@@ -167,6 +193,10 @@ class MainWindow(QMainWindow):
                 row_layout.addWidget(badge)
             lay.addWidget(row)
         QTimer.singleShot(0, self._tint_nav)
+        mini_button = secondary(QPushButton("Mini mode"))
+        mini_button.setToolTip("Ctrl+M")
+        mini_button.clicked.connect(self.show_mini)
+        lay.addWidget(mini_button)
         lay.addStretch(1)
         self.queue_summary = QPushButton("QUEUE\nQueue idle")
         self.queue_summary.setObjectName("queueSummary")
@@ -287,6 +317,12 @@ class MainWindow(QMainWindow):
     def refresh_status(self, *_args) -> None:
         status = self.service.status()
         line = fmt.status_line(status)
+        message = tray_message(self._last_status, status)
+        self._last_status = status
+        if message and self.tray is not None:
+            self.tray.showMessage(APP_NAME, message)
+        if self._mini is not None:
+            self._mini.queue.setText(line)
         self.status_label.setText(line)
         summary = status.summary()
         self.queue_summary.setText(f"QUEUE\n{summary}")
@@ -298,6 +334,28 @@ class MainWindow(QMainWindow):
             queue_badge.setVisible(queue_count > 0)
         self.nav_buttons["queue"].setAccessibleName(f"Queue, {queue_count} active or waiting" if queue_count else "Queue")
         self.setWindowTitle(f"{APP_NAME}  -  {status.running} running" if status.running else APP_NAME)
+
+    def show_mini(self) -> None:
+        if self._mini is None:
+            self._mini = MiniPlayer(self.player)
+            self._mini.restore.connect(self.show_full)
+        self._mini.queue.setText(self.status_label.text())
+        self._mini.refresh()
+        self._mini.show()
+        self.hide()
+
+    def show_full(self) -> None:
+        self.show()
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        if self._mini is not None:
+            self._mini.hide()
+
+    def _tray_clicked(self, reason) -> None:
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            self.show_full()
 
     def _place_sidebar(self) -> None:
         right = self.service.settings.sidebar_side == "right"
@@ -321,7 +379,6 @@ class MainWindow(QMainWindow):
     def changeEvent(self, event) -> None:
         if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange) and hasattr(self, "nav_buttons"):
             QTimer.singleShot(0, self._tint_nav)
-        """Coming back to the window after the computer slept: a timer that waited for the next auto switch may have been late."""
         super().changeEvent(event)
         if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow() and self.theme.setting == "auto":
             self.theme.refresh()
@@ -345,6 +402,8 @@ class MainWindow(QMainWindow):
             return
         self.save_state()
         self.bridge.close()
+        if self.tray is not None:
+            self.tray.hide()
         self.player.release()
         self.tasks.wait(3000)
         super().closeEvent(event)

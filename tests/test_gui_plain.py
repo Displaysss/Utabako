@@ -85,6 +85,15 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(fmt.progress_text(row("syncing", percent=None, message="stable-ts base")), "stable-ts base")
         self.assertEqual(fmt.progress_text(row("lyrics", stage="lyrics")), "lyrics")
 
+    def test_bar_percent(self):
+        self.assertEqual(fmt.bar_percent(row("downloading", percent=40.0)), 40.0)
+        self.assertEqual(fmt.bar_percent(row("downloading", percent=None)), 0.0)
+        self.assertEqual(fmt.bar_percent(row("downloading", stage="converting")), 100.0)
+        self.assertEqual(fmt.bar_percent(row("syncing", percent=30.0)), 30.0)
+        self.assertEqual(fmt.bar_percent(row("tagging")), 100.0)
+        for state in ("queued", "done", "failed", "cancelled"):
+            self.assertIsNone(fmt.bar_percent(row(state)))
+
     def test_progress_text_when_finished(self):
         self.assertEqual(fmt.progress_text(row("done")), "")
         self.assertEqual(fmt.progress_text(row("done", needs_review=True)), "needs review")

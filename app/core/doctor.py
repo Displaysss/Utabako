@@ -54,11 +54,11 @@ def check_js_runtime() -> tuple[str, str]:
 
 def check_libs() -> list[tuple[str, str]]:
     out = []
-    for mod, (pip_name, step) in LIBS.items():
+    for mod, (pip_name, _) in LIBS.items():
         if importlib.util.find_spec(mod) is not None:
             out.append(("OK", f"{pip_name} installed"))
         else:
-            out.append(("WARN", f"{pip_name} not installed (needed from step {step}: pip install {pip_name})"))
+            out.append(("WARN", f"{pip_name} not installed (pip install {pip_name})"))
     return out
 
 

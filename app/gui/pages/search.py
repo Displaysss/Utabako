@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from app.core.meta import playlist
@@ -34,6 +35,7 @@ class SearchPage(Page):
         row.addWidget(self.input, 1)
         row.addWidget(self.add_button)
         lay.addLayout(row)
+        lay.addWidget(self._mode_bar(), 0, Qt.AlignmentFlag.AlignLeft)
         self.status = muted(QLabel(""))
         self.status.setWordWrap(True)
         self.status.hide()
@@ -75,6 +77,39 @@ class SearchPage(Page):
         self.add_button.clicked.connect(self.submit)
         self.input.textChanged.connect(self._label_button)
 
+    HINTS = {None: "Artist - Title, or a YouTube / YouTube Music link", "artist": "Artist name, or a link",
+             "song": "Song name, or a link", "album": "Album name, or a link"}
+
+    def _mode_bar(self) -> QFrame:
+        bar = QFrame()
+        bar.setObjectName("segmented")
+        bar.setAccessibleName("Search by")
+        lay = QHBoxLayout(bar)
+        lay.setContentsMargins(4, 4, 4, 4)
+        lay.setSpacing(3)
+        self.mode_buttons: dict[str, QPushButton] = {}
+        for mode, label in searchlogic.MODES.items():
+            button = QPushButton(label)
+            button.setCheckable(True)
+            button.setProperty("segment", True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setAccessibleName(f"Search by {label.lower()} name")
+            button.setToolTip(f"Search by {label.lower()} name. Click again to turn off.")
+            button.clicked.connect(lambda checked, m=mode: self._choose_mode(m if checked else None))
+            lay.addWidget(button)
+            self.mode_buttons[mode] = button
+        self.mode: str | None = None
+        return bar
+
+    def _choose_mode(self, mode: str | None) -> None:
+        self.mode = mode
+        for name, button in self.mode_buttons.items():
+            button.setChecked(name == mode)
+        self.input.setPlaceholderText(self.HINTS[mode])
+        text = self.input.text().strip()
+        if text and searchlogic.is_search(text):
+            self.submit()
+
     def on_show(self) -> None:
         self.input.setFocus()
 
@@ -100,7 +135,8 @@ class SearchPage(Page):
         number = self._search_number
         self._show_rows([])
         self._say(f"Searching for “{text}” ...")
-        self.ctx.tasks.submit(lambda: searchlogic.run_search(text),
+        mode = self.mode
+        self.ctx.tasks.submit(lambda: searchlogic.run_search(text, mode=mode),
                               lambda rows: self._found(number, rows),
                               lambda exc: self._search_failed(number, exc))
 
@@ -191,7 +227,7 @@ class SearchPage(Page):
             return
         self._show_rows(rows)
         if not rows:
-            self._say("Nothing found. Try the artist and the title, or paste a link.")
+            self._say("Nothing found. Check the spelling, try the Japanese name, or paste a link.")
         else:
             self._say("Only weak matches. Check them before adding." if rows[0].weak else "")
 

@@ -3,8 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.core.meta import links, search, ytm
+from app.core.models import normalize_text
 
 MAX_ROWS = 10
+FILTERED_ROWS = 20
+ALBUM_ROWS = 50
+MAX_ALBUMS = 3
+MODES = {"artist": "Artist", "song": "Song", "album": "Album"}
 
 
 @dataclass(frozen=True)
@@ -45,5 +50,55 @@ def rows_from(found) -> list[Row]:
     return list(rows.values())[:MAX_ROWS]
 
 
-def run_search(text: str, backend=None) -> list[Row]:
-    return rows_from(search.find_track(backend or ytm.RealBackend(), search.build_query(text)))
+def _plain(text: str) -> str:
+    return normalize_text(text) or (text or "").casefold().strip()
+
+
+def _row(meta, *, weak: bool) -> Row:
+    detail = " · ".join(p for p in (meta.album, length(meta.duration)) if p)
+    badge = {"topic": "Topic", "mv": "MV"}.get(meta.source_kind, "Other")
+    return Row(meta.video_id, meta.title, meta.artist_line, detail, badge, False, weak)
+
+
+def _by_field(text: str, mode: str, backend) -> list[Row]:
+    wanted = _plain(text)
+    found = ytm.search_songs(backend, text, limit=FILTERED_ROWS * 2)
+    unique = list({m.video_id: m for m in found}.values())
+    value = (lambda m: " ".join(m.artists)) if mode == "artist" else (lambda m: m.title)
+    hits = [m for m in unique if wanted in _plain(value(m))]
+    return [_row(m, weak=not hits) for m in (hits or unique)[:FILTERED_ROWS]]
+
+
+def _album_rows(text: str, backend) -> list[Row]:
+    albums = [a for a in backend.search(text, "albums", MAX_ALBUMS * 3) or [] if a.get("browseId")]
+    wanted = _plain(text)
+    named = [a for a in albums if wanted in _plain(a.get("title") or "")]
+    rows: dict[str, Row] = {}
+    failure = None
+    for entry in (named or albums)[:MAX_ALBUMS]:
+        try:
+            album = backend.get_album(entry["browseId"]) or {}
+        except ytm.YtmError as exc:
+            failure = exc
+            continue
+        title = album.get("title") or entry.get("title")
+        for track in album.get("tracks") or []:
+            meta = ytm.parse_search_song({**track, "album": title})
+            if meta is None:
+                continue
+            if not track.get("videoType"):
+                meta.source_kind = "topic"
+            meta.artists = meta.artists or [a["name"] for a in album.get("artists") or [] if a.get("name")]
+            rows.setdefault(meta.video_id, _row(meta, weak=not named))
+    if failure and not rows:
+        raise failure
+    return list(rows.values())[:ALBUM_ROWS]
+
+
+def run_search(text: str, backend=None, mode: str | None = None) -> list[Row]:
+    backend = backend or ytm.RealBackend()
+    if mode is None:
+        return rows_from(search.find_track(backend, search.build_query(text)))
+    if mode == "album":
+        return _album_rows(text, backend)
+    return _by_field(text, mode, backend)

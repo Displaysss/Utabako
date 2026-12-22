@@ -1534,7 +1534,7 @@ def cmd_search(args) -> int:
     pasted = links.parse_link(args.text or "")
     if pasted.is_link:
         print(f"error: that is a link ({_describe_link(pasted)}), not a song name. "
-              "Use: python run.py ytm info LINK (resolving a video link to its Topic track is step 5.4)", file=sys.stderr)
+              "Use: python run.py ytm info LINK", file=sys.stderr)
         return 1
     try:
         query = sr.build_query(args.text or "", title=args.title, artists=args.artist or [], aliases=args.alias or [],
@@ -1839,7 +1839,7 @@ def build_parser() -> argparse.ArgumentParser:
     tg.add_argument("--lyrics-text", action="store_true", help="show: also print the embedded lyrics")
     tg.set_defaults(fn=cmd_tags)
 
-    tp = sub.add_parser("tuneo-pack", help="make the Tuneo test files and checklist (step 3.4)")
+    tp = sub.add_parser("tuneo-pack", help="make the Tuneo test files and checklist")
     tp.add_argument("--doc", required=True, metavar="JSON", help="synced lyrics saved with: lyrics ... --json FILE")
     tp.add_argument("--out", default="tuneo_pack", metavar="FOLDER")
     tp.add_argument("--source", metavar="AUDIO", help="the song itself (best: you can follow the sync); default is a tone")
@@ -1849,7 +1849,7 @@ def build_parser() -> argparse.ArgumentParser:
     tp.add_argument("--mode", default="jp_romaji", choices=["jp", "romaji", "jp_romaji", "en", "both"])
     tp.set_defaults(fn=cmd_tuneo_pack)
 
-    yt = sub.add_parser("ytm", help="YouTube Music: search songs, or show the details of a video id (step 4.2)")
+    yt = sub.add_parser("ytm", help="YouTube Music: search songs, or show the details of a video id")
     yt.add_argument("action", choices=["search", "info"])
     yt.add_argument("text", help="search text, or a video id / link for info")
     yt.add_argument("--limit", type=int, default=8)
@@ -1859,12 +1859,12 @@ def build_parser() -> argparse.ArgumentParser:
     yt.add_argument("--replay", metavar="FOLDER", help="use answers recorded with --save, no internet")
     yt.set_defaults(fn=cmd_ytm)
 
-    lk = sub.add_parser("link", help="what a pasted YouTube / YouTube Music link points at (step 5.3)")
+    lk = sub.add_parser("link", help="what a pasted YouTube / YouTube Music link points at")
     lk.add_argument("text", nargs="+", help="one or more links, ids or texts; a pasted block with several links works too")
     lk.add_argument("--json", metavar="FILE", help="save the parsed items as JSON")
     lk.set_defaults(fn=cmd_link)
 
-    rv = sub.add_parser("resolve", help="a pasted video link -> the Topic track instead of the music video, when certain (step 5.4)")
+    rv = sub.add_parser("resolve", help="a pasted video link -> the Topic track instead of the music video, when certain")
     rv.add_argument("link", help="video link or id (watch, music.youtube.com, youtu.be, shorts)")
     rv.add_argument("--keep-video", action="store_true", help="do not look for a Topic track (as with prefer_topic off)")
     rv.add_argument("--prefer-topic", action="store_true", help="look for a Topic track even if the prefer_topic setting is off")
@@ -1875,7 +1875,7 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--replay", metavar="FOLDER", help="use answers recorded with --save, no internet")
     rv.set_defaults(fn=cmd_resolve)
 
-    dl = sub.add_parser("download", help="download the audio of one video as MP3 or M4A (step 6.1)")
+    dl = sub.add_parser("download", help="download the audio of one video as MP3 or M4A")
     dl.add_argument("source", help="video id or link (watch, music.youtube.com, youtu.be, shorts); playlist parts are ignored")
     dl.add_argument("--format", choices=["mp3", "m4a"], help="default: the audio_format setting")
     dl.add_argument("--out", metavar="FOLDER", help="default: the output_dir setting (~/Music/Utabako)")
@@ -1886,11 +1886,11 @@ def build_parser() -> argparse.ArgumentParser:
     dl.add_argument("--json", metavar="FILE", help="save the result as JSON")
     dl.set_defaults(fn=cmd_download)
 
-    sy = sub.add_parser("sync", help="auto-sync: worker self-test (7.1), engine probe and manual alignment (7.2)")
+    sy = sub.add_parser("sync", help="auto-sync: worker self-test, engine probe and manual alignment")
     sysub = sy.add_subparsers(dest="action", required=True)
     sst = sysub.add_parser("selftest", help="check on this computer: worker process, protocol, cancel, timeout, crash (about 6 s, no audio or network)")
     sst.add_argument("--json", metavar="FILE", help="save the checks as JSON")
-    smo = sysub.add_parser("models", help="Whisper models: list, download (progress, Ctrl+C), delete, recommend (step 7.3)")
+    smo = sysub.add_parser("models", help="Whisper models: list, download (progress, Ctrl+C), delete, recommend")
     smsub = smo.add_subparsers(dest="models_action", required=True)
     smsub.add_parser("list", help="the models, their size, what is on disk, which one is in use")
     smsub.add_parser("recommend", help="same as list: the one marked * is what whisper_model=auto picks for this computer")
@@ -1900,7 +1900,7 @@ def build_parser() -> argparse.ArgumentParser:
     smd.add_argument("--ffmpeg", metavar="PATH")
     smx = smsub.add_parser("delete", help="delete a model from disk")
     smx.add_argument("name")
-    sfi = sysub.add_parser("file", help="auto-sync a finished song and rewrite its tags and .txt (step 7.5)")
+    sfi = sysub.add_parser("file", help="auto-sync a finished song and rewrite its tags and .txt")
     sfi.add_argument("song", metavar="SONG", help="the MP3/M4A file")
     sfi.add_argument("--lyrics", metavar="FILE", help="UTF-8 lyrics, one line per line (default: plain lyrics already in the file)")
     sfi.add_argument("--engine", default="stable-ts")
@@ -1932,7 +1932,7 @@ def build_parser() -> argparse.ArgumentParser:
     sal.add_argument("--json", metavar="FILE", help="save the result as JSON")
     sy.set_defaults(fn=cmd_sync)
 
-    gt = sub.add_parser("get", help='a song name or link -> a finished, tagged MP3 with cover and lyrics (step 6.4)')
+    gt = sub.add_parser("get", help='a song name or link -> a finished, tagged MP3 with cover and lyrics')
     gt.add_argument("inputs", nargs="+", metavar="INPUT", help='a song name ("Kurousa-P - Senbonzakura"), a video link or a video id; several are fine')
     gt.add_argument("--dry-run", action="store_true", help="only identify: show what would be downloaded and the file name; nothing is written")
     gt.add_argument("--pick", metavar="N|ID|video", help="a result number or video id when the search is not sure (one input); for a link: a Topic candidate id, or video")
@@ -1942,7 +1942,7 @@ def build_parser() -> argparse.ArgumentParser:
     gt.add_argument("--name", metavar="STEM", help='file name without extension (default: "Artist - Title"; one input only)')
     gt.add_argument("--exists", choices=["rename", "overwrite", "skip"], help="when the file exists (default: skip)")
     gt.add_argument("--no-lyrics", action="store_true", help="do not look for lyrics")
-    gt.add_argument("--no-sync", action="store_true", help="do not auto-sync lyrics that have no timestamps (needs stable-ts, step 7)")
+    gt.add_argument("--no-sync", action="store_true", help="do not auto-sync lyrics that have no timestamps (needs stable-ts)")
     gt.add_argument("--artist-picture", action="store_true", help="also embed the artist picture (the embed_artist_picture setting does it always)")
     gt.add_argument("--jobs", type=int, metavar="N", help="songs at the same time (1-4; default: the max_concurrent_downloads setting)")
     gt.add_argument("--attempts", type=int, metavar="N", help="tries per job for errors that can pass (default: the queue_max_attempts setting)")
@@ -1956,9 +1956,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     from app.core.models import JobState
 
-    qu = sub.add_parser("queue", help="the persistent queue: add, list, run, cancel, retry (step 6.3); runs the full pipeline (6.4)")
+    qu = sub.add_parser("queue", help="the persistent queue: add, list, run, cancel, retry")
     qsub = qu.add_subparsers(dest="action", required=True)
-    qa = qsub.add_parser("add", help="queue song names, video links or ids (the full pipeline, step 6.4)")
+    qa = qsub.add_parser("add", help="queue song names, video links or ids (the full pipeline)")
     qa.add_argument("sources", nargs="+", metavar="SOURCE", help='a song name ("Kurousa-P - Senbonzakura"), a video link or a video id')
     qa.add_argument("--download-only", action="store_true", help="only download the audio, no search, tags or lyrics (video links and ids only)")
     qa.add_argument("--no-lyrics", action="store_true", help="do not look for lyrics")
@@ -1995,7 +1995,7 @@ def build_parser() -> argparse.ArgumentParser:
     qr.set_defaults(state=None, limit=None, json=None)
     qu.set_defaults(fn=cmd_queue)
 
-    tl = sub.add_parser("tools", help="ffmpeg and JavaScript runtime detection, yt-dlp update with a probe download (step 6.2)")
+    tl = sub.add_parser("tools", help="ffmpeg and JavaScript runtime detection, yt-dlp update with a probe download")
     tl.add_argument("action", nargs="?", choices=["status", "update", "probe"], default="status")
     tl.add_argument("--check", action="store_true", help="update: only say whether a newer yt-dlp exists")
     tl.add_argument("--force", action="store_true", help="update: reinstall even when up to date")
@@ -2019,7 +2019,7 @@ def build_parser() -> argparse.ArgumentParser:
     se.add_argument("--replay", metavar="FOLDER", help="use answers recorded with --save, no internet")
     se.set_defaults(fn=cmd_search)
 
-    en_ = sub.add_parser("enrich", help="credits, ids and album choice from VocaDB, MusicBrainz and iTunes (step 4.3)")
+    en_ = sub.add_parser("enrich", help="credits, ids and album choice from VocaDB, MusicBrainz and iTunes")
     en_.add_argument("--meta", metavar="FILE", help="track details saved with: ytm info ... --json FILE")
     en_.add_argument("--title")
     en_.add_argument("--artist")
@@ -2034,7 +2034,7 @@ def build_parser() -> argparse.ArgumentParser:
     en_.add_argument("--replay", metavar="FOLDER", help="use responses recorded with --save, no internet")
     en_.set_defaults(fn=cmd_enrich)
 
-    ar = sub.add_parser("art", help="cover and artist picture: candidates, fallback chain, resize (step 4.4)")
+    ar = sub.add_parser("art", help="cover and artist picture: candidates, fallback chain, resize")
     ar.add_argument("--meta", required=True, metavar="FILE", help="track details saved with: ytm info ... --json FILE")
     ar.add_argument("--out", default="art_out", metavar="FOLDER", help="where cover.jpg and artist.jpg are written (default art_out)")
     ar.add_argument("--artist", action="store_true", help="also fetch the artist picture (off by default, see embed_artist_picture)")
@@ -2046,18 +2046,18 @@ def build_parser() -> argparse.ArgumentParser:
     ar.add_argument("--replay", metavar="FOLDER", help="use responses recorded with --save, no internet")
     ar.set_defaults(fn=cmd_art)
 
-    cl = sub.add_parser("clean", help="show how a YouTube title and channel are cleaned (step 4.1)")
+    cl = sub.add_parser("clean", help="show how a YouTube title and channel are cleaned")
     cl.add_argument("title")
     cl.add_argument("--channel", help="the uploader / artist name")
     cl.set_defaults(fn=cmd_clean)
 
-    gu = sub.add_parser("gui", help="open the window (step 8.1; needs: pip install PySide6-Essentials)")
+    gu = sub.add_parser("gui", help="open the window (needs: pip install PySide6-Essentials)")
     gu.add_argument("--page", choices=["search", "discover", "queue", "library", "settings"], help="open on this page (default: the page you left)")
     gu.add_argument("--no-queue", action="store_true", help="do not run the queue (look at the window without starting any download)")
     gu.add_argument("--smoke", action="store_true", help="build the window, open every page, print the result and exit (installation check)")
     gu.set_defaults(fn=cmd_gui)
 
-    th = sub.add_parser("theme", help="the theme engine without a window: check contrast and the style sheet, or print a rendered style sheet (step 8.2)")
+    th = sub.add_parser("theme", help="the theme engine without a window: check contrast and the style sheet, or print a rendered style sheet")
     th.add_argument("action", choices=["check", "render", "background", "palette"],
                     help="check = every mode, accent, preset and font; render = print one style sheet; background = make a background picture file "
                          "to look at; palette = the dominant colours of a picture (--image FILE), as the accent suggestions of the Appearance screen")

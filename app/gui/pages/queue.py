@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon, QImage, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
+from PySide6.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QHeaderView, QLabel, QPushButton, QStyledItemDelegate, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
 from app.core.tagger.files import handler_for
@@ -15,10 +15,33 @@ from app.core.service import JobRow
 from app.gui import format as fmt
 from app.gui.context import AppContext
 from app.gui.pages.base import Page, muted, page_header, secondary, surface
-from app.gui.widgets import MediaCard
+from app.gui.widgets import MediaCard, SmoothProgressBar
 
 COLUMNS = ("#", "Song", "State", "Progress")
 COL_ID, COL_SONG, COL_STATE, COL_PROGRESS = range(4)
+BAR_ROLE = Qt.ItemDataRole.UserRole + 1
+
+
+class _ProgressDelegate(QStyledItemDelegate):
+
+    def initStyleOption(self, option, index) -> None:
+        super().initStyleOption(option, index)
+        if index.data(BAR_ROLE):
+            option.text = ""
+
+
+class _ProgressCell(QWidget):
+    def __init__(self, motion_allowed) -> None:
+        super().__init__()
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(6, 6, 10, 8)
+        lay.setSpacing(4)
+        self.label = QLabel()
+        self.label.setMinimumWidth(0)
+        self.bar = SmoothProgressBar(accessible_name="Download progress", allowed=motion_allowed)
+        lay.addWidget(self.label)
+        lay.addWidget(self.bar)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
 
 class QueuePage(Page):
@@ -70,6 +93,7 @@ class QueuePage(Page):
         self._covers: dict[str, QIcon] = {}
         self._placeholder = QIcon(str(Path(__file__).parents[1] / "assets" / "utabako.ico"))
         self.table.setTabKeyNavigation(False)
+        self.table.setItemDelegateForColumn(COL_PROGRESS, _ProgressDelegate(self.table))
         hh = self.table.horizontalHeader()
         hh.setSectionResizeMode(COL_ID, QHeaderView.ResizeMode.ResizeToContents)
         hh.setSectionResizeMode(COL_SONG, QHeaderView.ResizeMode.Stretch)
@@ -139,6 +163,21 @@ class QueuePage(Page):
         progress = fmt.progress_text(row)
         self.table.item(r, COL_PROGRESS).setText(progress)
         self.table.item(r, COL_PROGRESS).setToolTip("\n".join(row.warnings) if row.warnings else progress)
+        self._set_bar(r, row, progress)
+
+    def _set_bar(self, r: int, row: JobRow, text: str) -> None:
+        percent = fmt.bar_percent(row)
+        cell = self.table.cellWidget(r, COL_PROGRESS)
+        self.table.item(r, COL_PROGRESS).setData(BAR_ROLE, percent is not None)
+        if percent is None:
+            if cell is not None:
+                self.table.removeCellWidget(r, COL_PROGRESS)
+            return
+        if cell is None:
+            cell = _ProgressCell(self.ctx.motion_enabled)
+            self.table.setCellWidget(r, COL_PROGRESS, cell)
+        cell.label.setText(text)
+        cell.bar.set_progress(percent)
 
     def _show_cover(self, row: JobRow) -> None:
         key = row.path or thumbs.video_id(row.input) or ""

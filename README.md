@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="app/gui/assets/utabako-icon-256.png" width="128" alt="Utabako logo">
+</p>
+
 # Utabako 歌箱
 
 ![Available for Windows](.github/badges/windows.svg)
@@ -20,6 +24,7 @@ A desktop app for downloading and organising Vocaloid and Japanese music.
 - Manual lyrics timing by tapping along
 - Library with a built-in player and tag editing
 - Dark and light themes with customisation
+- Mini mode and tray notifications
 
 ## Requirements
 
@@ -31,11 +36,15 @@ A desktop app for downloading and organising Vocaloid and Japanese music.
 ## Run from source
 
     python -m pip install -r requirements.txt
+    python -m pip install -r requirements-sync.txt   # optional: automatic lyric sync
     python run.py gui
 
 ## Build the Windows app
 
     powershell -ExecutionPolicy Bypass -File .\build_windows.ps1
+
+The build includes automatic lyric sync, so it downloads torch and the app folder is
+large. The Whisper model itself is downloaded on first use, or from Settings.
 
 The app is created in `dist\Utabako`. With
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed, an installer is made too.
