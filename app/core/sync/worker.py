@@ -182,9 +182,13 @@ class Worker:
 
 def main() -> int:
     protocol = os.fdopen(os.dup(1), "wb", buffering=0)
+    commands = os.fdopen(os.dup(0), "rb")
+    devnull = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(devnull, 0)
+    os.close(devnull)
     os.dup2(2, 1)
     sys.stdout = sys.stderr
-    return Worker(sys.stdin.buffer, protocol).serve()
+    return Worker(commands, protocol).serve()
 
 
 if __name__ == "__main__":
