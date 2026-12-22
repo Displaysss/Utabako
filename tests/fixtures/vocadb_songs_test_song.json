@@ -1,0 +1,170 @@
+[
+ {
+  "id": 1001,
+  "defaultName": "テスト曲",
+  "name": "テスト曲",
+  "additionalNames": "Test Song, Tesuto Kyoku",
+  "names": [
+   {
+    "language": "Japanese",
+    "value": "テスト曲"
+   },
+   {
+    "language": "Romaji",
+    "value": "Tesuto Kyoku"
+   },
+   {
+    "language": "English",
+    "value": "Test Song"
+   }
+  ],
+  "artistString": "Test Producer feat. Hatsune Miku",
+  "lengthSeconds": 252,
+  "songType": "Original",
+  "publishDate": "2012-05-01T00:00:00Z",
+  "artists": [
+   {
+    "categories": "Producer",
+    "roles": "Default",
+    "isSupport": false,
+    "artist": {
+     "id": 1,
+     "name": "Test Producer",
+     "additionalNames": "Test P, テストP",
+     "artistType": "Producer"
+    }
+   },
+   {
+    "categories": "Vocalist",
+    "roles": "Default",
+    "isSupport": false,
+    "artist": {
+     "id": 2,
+     "name": "Hatsune Miku",
+     "additionalNames": "初音ミク",
+     "artistType": "Vocaloid"
+    }
+   }
+  ],
+  "albums": [
+   {
+    "id": 9,
+    "name": "Test Album"
+   }
+  ],
+  "lyrics": [
+   {
+    "id": 1,
+    "translationType": "Original",
+    "cultureCodes": [
+     "ja"
+    ],
+    "value": "テスト一行目\nテスト二行目\nテスト三行目\nテスト四行目\n\nテスト五行目\nテスト六行目"
+   },
+   {
+    "id": 2,
+    "translationType": "Romanized",
+    "cultureCodes": [
+     "ja"
+    ],
+    "value": "tesuto ichigyoume\ntesuto nigyoume\ntesuto sangyoume\ntesuto yongyoume\n\ntesuto gogyoume\ntesuto rokugyoume"
+   },
+   {
+    "id": 3,
+    "translationType": "Translation",
+    "cultureCodes": [
+     "en"
+    ],
+    "value": "Test line one\nTest line two\nTest line three\nTest line four\n\nTest lines five and six"
+   }
+  ]
+ },
+ {
+  "id": 1002,
+  "defaultName": "Test Song",
+  "name": "Test Song",
+  "additionalNames": "",
+  "names": [
+   {
+    "language": "English",
+    "value": "Test Song"
+   }
+  ],
+  "artistString": "Someone Else feat. Kagamine Rin",
+  "lengthSeconds": 180,
+  "songType": "Original",
+  "publishDate": "2020-01-01T00:00:00Z",
+  "artists": [
+   {
+    "categories": "Producer",
+    "artist": {
+     "id": 3,
+     "name": "Someone Else",
+     "additionalNames": ""
+    }
+   },
+   {
+    "categories": "Vocalist",
+    "artist": {
+     "id": 4,
+     "name": "Kagamine Rin"
+    }
+   }
+  ],
+  "lyrics": [
+   {
+    "id": 4,
+    "translationType": "Original",
+    "cultureCodes": [
+     "en"
+    ],
+    "value": "English line one\nEnglish line two"
+   },
+   {
+    "id": 5,
+    "translationType": "Translation",
+    "cultureCodes": [
+     "ja"
+    ],
+    "value": "日本語一行目\n日本語二行目"
+   }
+  ]
+ },
+ {
+  "id": 1003,
+  "defaultName": "Test Song (Instrumental)",
+  "name": "Test Song (Instrumental)",
+  "artistString": "Test Producer",
+  "lengthSeconds": 252,
+  "songType": "Instrumental",
+  "artists": [
+   {
+    "categories": "Producer",
+    "artist": {
+     "id": 1,
+     "name": "Test Producer",
+     "additionalNames": "Test P, テストP"
+    }
+   }
+  ],
+  "lyrics": []
+ },
+ {
+  "id": 1004,
+  "defaultName": "Another Song",
+  "name": "Another Song",
+  "artistString": "Unrelated",
+  "lengthSeconds": 200,
+  "artists": [],
+  "lyrics": [
+   {
+    "id": 6,
+    "translationType": "Original",
+    "cultureCodes": [
+     "en"
+    ],
+    "value": "x\ny"
+   }
+  ]
+ }
+]

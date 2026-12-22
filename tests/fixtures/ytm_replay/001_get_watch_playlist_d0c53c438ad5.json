@@ -1,0 +1,46 @@
+{
+ "method": "get_watch_playlist",
+ "args": {
+  "video_id": "FftLImzl1-k",
+  "limit": 1
+ },
+ "result": {
+  "tracks": [
+   {
+    "videoId": "FftLImzl1-k",
+    "title": "I Wish That I Could Fall",
+    "length": "4:58",
+    "thumbnail": [
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3l2WRZA7wo_Pi7pH4CtAsEPAvSayw",
+      "width": 400,
+      "height": 225
+     },
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/hq720.jpg?sqp=-oaymwEKCKAGEMIDIABIWg&rs=AMzJL3ljohzQjYfHkTvOOy51mAbe3jkL7g",
+      "width": 800,
+      "height": 450
+     },
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/hq720.jpg?sqp=-oaymwEKCNUGEN8DIABIWg&rs=AMzJL3nk3f0X-CdA9lJEBhRFTWwZklxSzQ",
+      "width": 853,
+      "height": 479
+     }
+    ],
+    "likeStatus": null,
+    "videoType": "MUSIC_VIDEO_TYPE_OMV",
+    "inLibrary": false,
+    "feedbackTokens": null,
+    "pinnedToListenAgain": false,
+    "listenAgainFeedbackTokens": null,
+    "artists": [
+     {
+      "name": "Jamie Paige",
+      "id": "UCtF4pm3ATF9WKDka0CaiL9g"
+     }
+    ],
+    "views": "66K"
+   }
+  ]
+ }
+}

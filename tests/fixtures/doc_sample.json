@@ -1,0 +1,13 @@
+{
+  "_note": "Synthetic document with placeholder text (no real lyrics).",
+  "lines": [
+    {"t": 12.4, "text": "Original line one", "romaji": "Romaji line one", "translation": "English line one"},
+    {"t": 16.85, "text": "Original line two", "romaji": "Romaji line two", "translation": "English line two"},
+    {"t": 21.0, "text": "", "romaji": null, "translation": null},
+    {"t": 25.5, "text": "Original line three", "romaji": "Romaji line three", "translation": null}
+  ],
+  "synced": true,
+  "source": "fixture",
+  "language": "ja",
+  "tags": {"ti": "Test Song", "ar": "Test Artist"}
+}

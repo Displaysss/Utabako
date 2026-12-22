@@ -1,0 +1,639 @@
+
+QMainWindow#mainWindow, QDialog {
+    background: {{window}};
+}
+
+QFrame[panel="true"] {
+    background: {{panel}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_panel}}px;
+}
+
+QFrame#sidebar {
+    background: {{panel}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_panel}}px;
+}
+
+QLabel#appTitle {
+    font-size: {{font_px_title}}px;
+    font-weight: 700;
+    {{heading_font_rule}}
+}
+
+QPushButton#navButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: {{radius_control}}px;
+    color: {{muted}};
+    text-align: left;
+    padding: 0 12px;
+    min-height: {{h_nav}}px;
+}
+
+QPushButton#navButton:hover {
+    color: {{text}};
+}
+QPushButton#navButton:checked {
+    background: transparent;
+    color: {{text}};
+    font-weight: 600;
+}
+QFrame#navPill {
+    background: {{accent_soft}};
+    border: 1px solid transparent;
+    border-radius: {{radius_control}}px;
+}
+QPushButton#navButton:focus {
+    border: 1px solid {{accent}};
+}
+QLabel#queueBadge {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+    border-radius: 10px;
+    color: {{accent_text}};
+    font-size: {{font_px_small}}px;
+    font-weight: 700;
+    min-width: 18px;
+    max-height: 20px;
+    padding: 1px 6px;
+}
+
+QPushButton#queueSummary {
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_control}}px;
+    color: {{muted}};
+    text-align: left;
+    padding: 7px 10px;
+    font-size: {{font_px_small}}px;
+    font-weight: 600;
+}
+QPushButton#queueSummary:hover {
+    background: {{control_hover}};
+    border: 1px solid {{accent}};
+    color: {{text}};
+}
+QPushButton#queueSummary:pressed {
+    background: {{control_pressed}};
+}
+QPushButton#queueSummary:focus {
+    border: 1px solid {{accent}};
+}
+
+QFrame#segmented {
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_control}}px;
+}
+
+QPushButton {
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_control}}px;
+    color: {{text}};
+    padding: 0 16px;
+    min-height: {{h_button}}px;
+    outline: 0;
+}
+QPushButton:focus {
+    border: 1px solid {{accent}};
+}
+QPushButton:disabled {
+    color: {{disabled}};
+}
+
+QPushButton[variant="secondary"] {
+    background: {{control}};
+    border: 1px solid {{line}};
+    color: {{text}};
+}
+
+QDialog QPushButton:hover {
+    background: {{control_hover}};
+}
+QDialog QPushButton:pressed {
+    background: {{control_pressed}};
+}
+
+QPushButton[variant="primary"] {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+    color: {{accent_text}};
+    font-weight: 700;
+}
+QPushButton[variant="primary"]:hover {
+    background: {{accent_hover}};
+    border: 1px solid {{accent_hover}};
+}
+QPushButton[variant="primary"]:pressed {
+    background: {{accent_pressed}};
+    border: 1px solid {{accent_pressed}};
+}
+QPushButton[variant="primary"]:disabled {
+    background: {{accent_soft}};
+    border: 1px solid transparent;
+    color: {{disabled}};
+}
+
+QPushButton[segment="true"] {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: {{radius_small}}px;
+    color: {{muted}};
+    padding: 0 8px;
+    min-height: {{h_seg}}px;
+}
+QPushButton[segment="true"]:hover {
+    color: {{text}};
+}
+QPushButton[segment="true"]:checked {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+    color: {{accent_text}};
+    font-weight: 600;
+}
+
+QPushButton[chip="true"] {
+    font-weight: 600;
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_chip}}px;
+    color: {{muted}};
+    padding: 0 14px;
+    min-height: {{h_chip}}px;
+    font-size: {{font_px_small}}px;
+}
+QPushButton[chip="true"]:hover {
+    color: {{text}};
+}
+QPushButton[chip="true"]:checked {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+    color: {{accent_text}};
+}
+QPushButton[chip="true"]:disabled {
+    color: {{disabled}};
+}
+
+QToolButton[preset="true"] {
+    font-weight: 600;
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_control}}px;
+    color: {{muted}};
+    padding: 0 4px;
+    min-height: {{h_preset}}px;
+    font-size: {{font_px}}px;
+    font-weight: 600;
+}
+QToolButton[preset="true"]:hover {
+    color: {{text}};
+}
+QToolButton[preset="true"]:checked {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+    color: {{accent_text}};
+}
+QToolButton[preset="true"]:focus {
+    border: 1px solid {{accent}};
+}
+QToolButton[preset="true"]:disabled {
+    color: {{disabled}};
+}
+
+QFrame#pageHeader {
+    background: transparent;
+}
+QLabel#pageSubtitle {
+    color: {{muted}};
+    font-size: {{font_px_small}}px;
+}
+QLabel#pageHeading {
+    font-size: {{font_px_h1}}px;
+    font-weight: 700;
+    {{heading_font_rule}}
+}
+QLabel#sectionTitle {
+    font-size: {{font_px_title}}px;
+    font-weight: 600;
+    {{heading_font_rule}}
+}
+QLabel#groupTitle {
+    font-weight: 600;
+    {{heading_font_rule}}
+}
+QStatusBar#appStatusBar {
+    background: transparent;
+    border-top: 1px solid {{panel_border}};
+    color: {{muted}};
+}
+QStatusBar#appStatusBar::item {
+    border: none;
+}
+QLabel#statusLabel {
+    color: {{muted}};
+    padding: 2px 10px;
+    font-size: {{font_px_small}}px;
+}
+QLabel[role="muted"] {
+    color: {{muted}};
+}
+QLabel[role="danger"] {
+    color: {{danger}};
+}
+QLabel[role="success"] {
+    color: {{success}};
+}
+QLabel[role="warning"] {
+    color: {{warning}};
+}
+
+
+QFrame#mediaCard {
+    background: {{panel}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_panel}}px;
+}
+QLabel#mediaArtwork {
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_control}}px;
+    color: {{muted}};
+    font-size: 24px;
+    font-weight: 600;
+}
+QLabel#mediaArtwork[mediaPlaceholder="true"] {
+    background: {{control}};
+    color: {{muted}};
+}
+QLabel#mediaArtwork[mediaPlaceholder="false"] {
+    background: transparent;
+}
+QLabel#mediaTitle {
+    color: {{text}};
+    font-weight: 600;
+}
+QLabel#mediaArtist, QLabel#mediaDetail {
+    color: {{muted}};
+    font-size: {{font_px_small}}px;
+}
+
+QLineEdit {
+    background: {{control}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_small}}px;
+    color: {{text}};
+    padding: 0 12px;
+    min-height: {{h_input}}px;
+    selection-background-color: {{selection}};
+    selection-color: {{text}};
+}
+QLineEdit:hover {
+    border: 1px solid {{panel_border}};
+}
+QLineEdit[fieldRole="search"] {
+    min-height: {{h_input}}px;
+}
+QPlainTextEdit, QTextEdit {
+    background: {{control_solid}};
+    border: 1px solid {{line}};
+    border-radius: {{radius_small}}px;
+    color: {{text}};
+    padding: 6px 10px;
+    selection-background-color: {{selection}};
+    selection-color: {{text}};
+}
+QPlainTextEdit[fieldRole="log"] {
+    min-height: 74px;
+}
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus {
+    border: 1px solid {{accent}};
+}
+QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {
+    color: {{disabled}};
+    background: {{control}};
+}
+
+QTableView {
+    background: {{panel_solid}};
+    border: 1px solid {{line}};
+    gridline-color: {{line}};
+    color: {{text}};
+    selection-background-color: {{accent_soft}};
+    selection-color: {{text}};
+    outline: 0;
+}
+QTableView:focus {
+    border: 1px solid {{accent}};
+}
+QTableView::item {
+    padding: 6px 10px;
+    border: none;
+}
+QTableView::item:selected {
+    background: {{accent_soft}};
+    color: {{text}};
+}
+QHeaderView {
+    background: {{panel_solid}};
+}
+QHeaderView::section {
+    background: {{panel_solid}};
+    color: {{muted}};
+    border: none;
+    border-bottom: 1px solid {{line}};
+    padding: 8px 10px;
+    font-size: {{font_px_small}}px;
+    font-weight: 600;
+}
+QTableCornerButton::section {
+    background: {{panel_solid}};
+    border: none;
+}
+
+QProgressBar {
+    background: {{track}};
+    border: none;
+    border-radius: 3px;
+    min-height: 6px;
+    max-height: 6px;
+    text-align: center;
+    color: transparent;
+}
+QProgressBar::chunk {
+    background: {{accent}};
+    border-radius: 3px;
+}
+
+QSlider:horizontal {
+    min-height: 24px;
+}
+QSlider::groove:horizontal {
+    background: {{track}};
+    height: 6px;
+    border-radius: 3px;
+}
+QSlider::sub-page:horizontal {
+    background: {{accent}};
+    border-radius: 3px;
+}
+QSlider::add-page:horizontal {
+    background: {{track}};
+    border-radius: 3px;
+}
+QSlider::handle:horizontal {
+    background: {{accent}};
+    border: 2px solid {{panel_solid}};
+    width: 14px;
+    margin: -6px 0;
+    border-radius: 9px;
+}
+QSlider::handle:horizontal:focus {
+    border: 2px solid {{text}};
+}
+QSlider::handle:horizontal:hover {
+    background: {{accent_hover}};
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 12px;
+    margin: 0;
+}
+QScrollBar::handle:vertical {
+    background: {{handle}};
+    border-radius: 4px;
+    min-height: 32px;
+    margin: 2px;
+}
+QScrollBar::handle:vertical:hover {
+    background: {{handle_hover}};
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0;
+    background: none;
+    border: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+QScrollBar:horizontal {
+    background: transparent;
+    height: 12px;
+    margin: 0;
+}
+QScrollBar::handle:horizontal {
+    background: {{handle}};
+    border-radius: 4px;
+    min-width: 32px;
+    margin: 2px;
+}
+QScrollBar::handle:horizontal:hover {
+    background: {{handle_hover}};
+}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0;
+    background: none;
+    border: none;
+}
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background: none;
+}
+
+QStatusBar {
+    background: transparent;
+    color: {{muted}};
+    border-top: 1px solid {{line}};
+}
+QStatusBar::item {
+    border: none;
+}
+
+QToolTip {
+    background: {{popup}};
+    color: {{text}};
+    border: 1px solid {{line}};
+    padding: 4px 8px;
+}
+
+QMenu {
+    background: {{popup}};
+    border: 1px solid {{line}};
+    padding: 6px;
+}
+QMenu::item {
+    padding: 6px 24px 6px 12px;
+    border-radius: {{radius_small}}px;
+    color: {{text}};
+}
+QMenu::item:selected {
+    background: {{accent_soft}};
+}
+QMenu::item:disabled {
+    color: {{disabled}};
+}
+QMenu::separator {
+    height: 1px;
+    background: {{line}};
+    margin: 6px 8px;
+}
+
+QPushButton[variant="secondary"], QPushButton#queueSummary, QFrame#segmented, QComboBox, QLineEdit {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_chip}}px;
+}
+QComboBox {
+    color: {{text}};
+    padding: 0 12px;
+    min-height: {{h_input}}px;
+}
+QPushButton[variant="secondary"]:focus, QPushButton#queueSummary:focus, QComboBox:focus, QLineEdit:focus {
+    border: 1px solid {{accent}};
+}
+QFrame#mediaCard {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_panel}}px;
+}
+QListWidget#libraryList {
+    background: transparent;
+    border: 0;
+    outline: 0;
+}
+QListWidget#libraryList::item {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_panel}}px;
+    color: {{text}};
+    padding: 10px 12px;
+}
+QListWidget#libraryList::item:selected {
+    background: {{accent_soft}};
+    border: 1px solid {{accent}};
+}
+
+QComboBox::drop-down {
+    border: 0;
+    background: transparent;
+    width: 24px;
+}
+
+QComboBoxPrivateContainer {
+    background: transparent;
+    border: none;
+}
+QComboBox QAbstractItemView {
+    background: transparent;
+    border: none;
+    outline: 0;
+}
+QComboBox QAbstractItemView::item {
+    border-radius: {{radius_small}}px;
+    min-height: 30px;
+    padding: 0 8px;
+    color: {{text}};
+}
+QComboBox QAbstractItemView::item:selected {
+    background: {{accent_soft}};
+}
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid {{panel_border}};
+    border-radius: 5px;
+    background: {{glass}};
+}
+QCheckBox::indicator:checked {
+    background: {{accent}};
+    border: 1px solid {{accent}};
+}
+QTableView {
+    border-radius: {{radius_control}}px;
+}
+QHeaderView {
+    background: transparent;
+}
+QHeaderView::section:first {
+    border-top-left-radius: {{radius_control}}px;
+}
+QHeaderView::section:last {
+    border-top-right-radius: {{radius_control}}px;
+}
+QPlainTextEdit, QTextEdit {
+    border-radius: {{radius_control}}px;
+}
+
+QFrame#glassCard {
+    background: {{glass}};
+}
+QFrame#glassCard QTableView, QFrame#glassCard QHeaderView, QFrame#glassCard QHeaderView::section, QFrame#glassCard QTableCornerButton::section {
+    background: transparent;
+}
+QFrame#glassCard QTableView {
+    border: 1px solid transparent;
+}
+QFrame#glassCard QTableView:focus {
+    border: 1px solid {{accent}};
+}
+QFrame#glassCard QPlainTextEdit {
+    background: transparent;
+    border: 1px solid transparent;
+}
+QDialog#colorPicker {
+    background: transparent;
+}
+
+QListWidget {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_control}}px;
+    padding: 6px;
+    outline: 0;
+}
+QListWidget::item {
+    border-radius: {{radius_small}}px;
+    padding: 6px 8px;
+}
+QListWidget::item:selected {
+    background: {{accent_soft}};
+    color: {{text}};
+}
+QListWidget#libraryList {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+QPlainTextEdit, QTextEdit {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+}
+QSpinBox {
+    background: {{glass}};
+    border: 1px solid {{panel_border}};
+    border-radius: {{radius_small}}px;
+    color: {{text}};
+    padding: 0 8px;
+    min-height: {{h_input}}px;
+}
+QMenu {
+    border-radius: {{radius_control}}px;
+}
+QPushButton[swatchDot="true"] {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    padding: 0;
+    min-height: 24px;
+}
+QPushButton[swatchDot="true"]:focus {
+    border: 1px solid {{text}};
+}
+
+QPlainTextEdit, QTextEdit, QListWidget {
+    border-radius: {{radius_panel}}px;
+}
+QListWidget#libraryList {
+    border-radius: 0px;
+}

@@ -1,0 +1,13 @@
+{
+ "method": "GET",
+ "url": "https://vocaloidlyrics.miraheze.org/w/api.php",
+ "params": {
+  "action": "query",
+  "list": "prefixsearch",
+  "pssearch": "Test Song",
+  "pslimit": 10,
+  "format": "json"
+ },
+ "status": 200,
+ "text": "{\"batchcomplete\": \"\", \"query\": {\"prefixsearch\": [{\"ns\": 0, \"title\": \"Test Song/Test Producer\", \"pageid\": 1}, {\"ns\": 0, \"title\": \"Test Song/Other Person\", \"pageid\": 2}, {\"ns\": 0, \"title\": \"Test Song (disambiguation)\", \"pageid\": 3}]}}"
+}

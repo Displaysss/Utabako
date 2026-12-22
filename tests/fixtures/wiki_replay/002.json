@@ -1,0 +1,13 @@
+{
+ "method": "GET",
+ "url": "https://vocaloidlyrics.miraheze.org/w/api.php",
+ "params": {
+  "action": "parse",
+  "page": "Test Song/Test Producer",
+  "prop": "wikitext",
+  "redirects": 1,
+  "format": "json"
+ },
+ "status": 200,
+ "text": "{\"parse\": {\"title\": \"Test Song/Test Producer\", \"pageid\": 1, \"wikitext\": {\"*\": \"{{Infobox song\\n| language = Japanese\\n| producer = Test Producer\\n}}\\n== Lyrics ==\\n{| class=\\\"wikitable lyrics table\\\"\\n! Japanese !! Romaji !! English\\n|-\\n| テスト行その一 || Tesuto gyō sono ichi || Test line one\\n|-\\n| テスト行その[[二|二番]] || ''Tesuto gyō sono ni'' || '''Test''' line two\\n|-\\n| <br>\\n|-\\n| {{shared}}La la la\\n|-\\n| テスト行その三\\n| Tesuto gyō sono san\\n|-\\n| <br>\\n|}\\n== Notes ==\\nSynthetic page for tests; the text is placeholder, not a real song.\\n\"}}}"
+}

@@ -1,0 +1,14 @@
+{
+  "_note": "Synthetic candidates for offline matching tests (not real site responses).",
+  "query": {"titles": ["Senbonzakura", "千本桜"], "artists": ["Kurousa-P", "黒うさP"], "duration": 242},
+  "candidates": [
+    {"provider": "lrclib", "id": "1", "title": "Senbonzakura", "artist": "Kurousa-P feat. Hatsune Miku", "album": "Senbonzakura", "duration": 242, "synced": true},
+    {"provider": "lrclib", "id": "2", "title": "Senbonzakura (Instrumental)", "artist": "Kurousa-P", "duration": 242, "synced": false},
+    {"provider": "vocadb", "id": "3", "title": "千本桜", "artist": "黒うさP feat. 初音ミク", "duration": 241, "synced": false},
+    {"provider": "lrclib", "id": "4", "title": "Another Song", "artist": "Kurousa-P", "duration": 240, "synced": true},
+    {"provider": "lrclib", "id": "5", "title": "Senbonzakura (cover)", "artist": "Some Singer", "duration": 240, "synced": true},
+    {"provider": "lrclib", "id": "6", "title": "Senbonzakura", "artist": "Totally Different Band", "duration": 180, "synced": true},
+    {"provider": "vocadb", "id": "7", "title": "千本桜 (オフボーカル)", "artist": "黒うさP", "duration": 242, "synced": false},
+    {"provider": "lrclib", "id": "8", "title": "Senbonzakura (Live)", "artist": "Kurousa-P", "duration": 262, "synced": true}
+  ]
+}

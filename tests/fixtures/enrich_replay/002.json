@@ -1,0 +1,11 @@
+{
+ "method": "GET",
+ "url": "https://musicbrainz.org/ws/2/recording",
+ "params": {
+  "query": "recording:\"I Wish That I Could Fall\" AND artist:\"Jamie Paige\"",
+  "fmt": "json",
+  "limit": "5"
+ },
+ "status": 503,
+ "text": "{\"error\": \"The MusicBrainz web server is currently busy. Please try again later.\"}\n"
+}

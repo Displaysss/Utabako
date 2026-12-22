@@ -1,0 +1,53 @@
+{{sort}}{{Questionable|themes}}
+{{Infobox Song
+|songtitle = '''"テスト曲"'''<br />Romaji: Tesuto kyoku<br /> English: Test Song
+|original upload date = {{Date|2011|September|17}}
+|singer = [[Hatsune Miku (VOCALOID)]]
+|producer = [[Test Producer]] (music, lyrics)<br />[[Someone Else]] (video)
+|link = {{#|https://www.nicovideo.jp/watch/sm00000000}}
+|language = Japanese
+}}
+
+==Alternate Versions==
+{{AlternateVersion
+|title = Other ver.
+|producer = Test Producer (music, lyrics)
+}}
+
+==Lyrics==
+<tabber>
+Original ver.=
+{{lyrics toggle|jp:Japanese|rom:Romaji|eng:English}}
+{| {{lyrics table class}}
+|- class="lyrics-table-header"
+! {{lyrics header}}
+|-
+|テスト一行目
+|tesuto ichigyoume
+|Test line one<ref>A translator note about line one, with "quotes" and a comma.</ref>
+|-
+|{{ruby|試験|しけん}}二行目
+|shiken nigyoume
+|Test line two<ref name="n2" />
+|-
+|<br>
+|-
+|テスト三行目　[https://example.org/wiki/Thing link]
+|tesuto sangyoume
+|Test line three - [https://example.org/wiki/Other]<ref name="multi">A note
+spanning two lines.</ref>
+|}
+|-|
+Other ver.=
+{{lyrics toggle|jp:Japanese|rom:Romaji|eng:English}}
+{| {{lyrics table class}}
+|-
+|別バージョン
+|betsu bājon
+|Another version
+|}
+</tabber>
+
+==Trivia==
+*Singers: {{utaite|Someone}} {{singer|Kagamine Rin (VOCALOID)}}
+{{Reflist}}

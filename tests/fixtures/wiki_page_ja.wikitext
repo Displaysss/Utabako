@@ -1,0 +1,23 @@
+{{Infobox song
+| language = Japanese
+| producer = Test Producer
+}}
+== Lyrics ==
+{| class="wikitable lyrics table"
+! Japanese !! Romaji !! English
+|-
+| テスト行その一 || Tesuto gyō sono ichi || Test line one
+|-
+| テスト行その[[二|二番]] || ''Tesuto gyō sono ni'' || '''Test''' line two
+|-
+| <br>
+|-
+| {{shared}}La la la
+|-
+| テスト行その三
+| Tesuto gyō sono san
+|-
+| <br>
+|}
+== Notes ==
+Synthetic page for tests; the text is placeholder, not a real song.

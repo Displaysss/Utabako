@@ -1,0 +1,11 @@
+{
+ "method": "GET",
+ "url": "https://lrclib.net/api/get",
+ "params": {
+  "track_name": "Test Song",
+  "artist_name": "Test Producer",
+  "duration": 252
+ },
+ "status": 404,
+ "text": ""
+}

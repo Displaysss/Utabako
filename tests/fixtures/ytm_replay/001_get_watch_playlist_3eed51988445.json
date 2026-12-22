@@ -1,0 +1,65 @@
+{
+ "method": "get_watch_playlist",
+ "args": {
+  "video_id": "crdr5HNJemk",
+  "limit": 1
+ },
+ "result": {
+  "tracks": [
+   {
+    "videoId": "crdr5HNJemk",
+    "title": "I Wish That I Could Fall",
+    "length": "4:38",
+    "thumbnail": [
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w60-h60-l90-rj",
+      "width": 60,
+      "height": 60
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w120-h120-l90-rj",
+      "width": 120,
+      "height": 120
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w180-h180-l90-rj",
+      "width": 180,
+      "height": 180
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w302-h302-l90-rj",
+      "width": 302,
+      "height": 302
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "likeStatus": null,
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "inLibrary": false,
+    "feedbackTokens": null,
+    "pinnedToListenAgain": false,
+    "listenAgainFeedbackTokens": null,
+    "artists": [
+     {
+      "name": "Jamie Paige",
+      "id": "UCtF4pm3ATF9WKDka0CaiL9g"
+     }
+    ],
+    "album": {
+     "name": "I Wish That I Could Fall",
+     "id": "MPREb_1OLRtQNH9s7"
+    },
+    "year": "2024"
+   }
+  ]
+ }
+}

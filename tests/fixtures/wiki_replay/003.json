@@ -1,0 +1,13 @@
+{
+ "method": "GET",
+ "url": "https://vocaloidlyrics.miraheze.org/w/api.php",
+ "params": {
+  "action": "parse",
+  "page": "Test Song (disambiguation)",
+  "prop": "wikitext",
+  "redirects": 1,
+  "format": "json"
+ },
+ "status": 200,
+ "text": "{\"parse\": {\"title\": \"Test Song (disambiguation)\", \"pageid\": 3, \"wikitext\": {\"*\": \"Test Song may refer to several songs. No lyrics here.\\n\"}}}"
+}

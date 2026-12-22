@@ -1,0 +1,329 @@
+{
+ "method": "get_album",
+ "args": {
+  "browse_id": "MPREb_1OLRtQNH9s7"
+ },
+ "result": {
+  "title": "I Wish That I Could Fall",
+  "type": "Single",
+  "thumbnails": [
+   {
+    "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w60-h60-l90-rj",
+    "width": 60,
+    "height": 60
+   },
+   {
+    "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w120-h120-l90-rj",
+    "width": 120,
+    "height": 120
+   },
+   {
+    "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w226-h226-l90-rj",
+    "width": 226,
+    "height": 226
+   },
+   {
+    "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w544-h544-l90-rj",
+    "width": 544,
+    "height": 544
+   }
+  ],
+  "isExplicit": false,
+  "year": "2024",
+  "artists": [
+   {
+    "name": "Jamie Paige",
+    "id": "UCtF4pm3ATF9WKDka0CaiL9g"
+   }
+  ],
+  "trackCount": 1,
+  "duration": "4 minutes, 38 seconds",
+  "audioPlaylistId": "OLAK5uy_moxv8KOThxO0dhTRvf5_EwphUspj6ia7c",
+  "tracks": [
+   {
+    "videoId": "FftLImzl1-k",
+    "title": "I Wish That I Could Fall",
+    "artists": [
+     {
+      "name": "Jamie Paige",
+      "id": "UCtF4pm3ATF9WKDka0CaiL9g"
+     }
+    ],
+    "album": "I Wish That I Could Fall",
+    "likeStatus": "INDIFFERENT",
+    "inLibrary": false,
+    "pinnedToListenAgain": false,
+    "feedbackTokens": {
+     "add": null,
+     "remove": "AB9zfpJQ0XmWaP3J6Sfqc3bepm8AZs_OuTbCxOh_XvsaO3lsLUl4_sFQcFN_Rzjxf9DOmva7Z47mrUJrSYF-7jdG9z27-8dDHw"
+    },
+    "thumbnails": null,
+    "isAvailable": true,
+    "isExplicit": false,
+    "videoType": "MUSIC_VIDEO_TYPE_OMV",
+    "views": "5.3M plays",
+    "communityVoteStatus": null,
+    "trackNumber": 1,
+    "duration": "4:38",
+    "duration_seconds": 278
+   }
+  ],
+  "related_recommendations": [
+   {
+    "title": "Pattern Recognition (feat. ODDEEO)",
+    "artists": [
+     {
+      "id": "UCA__JcsBr8ZPdprZbI9IdFw",
+      "name": "Neuro-sama"
+     }
+    ],
+    "browseId": "MPREb_rVh4a4McSyG",
+    "audioPlaylistId": "OLAK5uy_l-DLB19Bzh9UX70vPonFj8HPgKQ9P11aE",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/Kpv4TEwfeMzmmiQXtbH28aHUW-WiEBBNqMEnY0JwGRlnptuIGlw0sgou3dQpHp3qq04lKEwXm5_DP-CErA=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/Kpv4TEwfeMzmmiQXtbH28aHUW-WiEBBNqMEnY0JwGRlnptuIGlw0sgou3dQpHp3qq04lKEwXm5_DP-CErA=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "Hey Chat!",
+    "artists": [
+     {
+      "id": "UC5XXF_YC77spw7isXf2i49g",
+      "name": "Levia"
+     },
+     {
+      "id": "UCowlBy6yDo0aNIvMYZ_QzfQ",
+      "name": "bitbreaker"
+     }
+    ],
+    "browseId": "MPREb_rzEmcT0gtgD",
+    "audioPlaylistId": "OLAK5uy_mF9EKrecaVMPTHruCSD6Luay6uTrkrRf0",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/j1XdU452Tug3Dc9F2ZF1V8PaOfguDgxLZw17CY5J6MT_f6RzufNQYsVzTT3FbrKIlYp4klhSR2xDPCfndg=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/j1XdU452Tug3Dc9F2ZF1V8PaOfguDgxLZw17CY5J6MT_f6RzufNQYsVzTT3FbrKIlYp4klhSR2xDPCfndg=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "Mirai Glide (feat. GUMI)",
+    "artists": [
+     {
+      "id": "UCugBKF858Mv0oTrjoycKzgA",
+      "name": "d0tc0mmie"
+     }
+    ],
+    "browseId": "MPREb_HUo1rALj2nz",
+    "audioPlaylistId": "OLAK5uy_nzAPboIpMLwWs-gUenNUWWIAxvmGIV2aA",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/Zcq4KdL4sssY2hqT-JWw-UHaNjCS9JZzoos3rIt9m5cf-tnlQzajQFnYNeWQC8_mTKkFf60AipxoCl4=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/Zcq4KdL4sssY2hqT-JWw-UHaNjCS9JZzoos3rIt9m5cf-tnlQzajQFnYNeWQC8_mTKkFf60AipxoCl4=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "One and Only",
+    "artists": [
+     {
+      "id": "UCbYTiYI1bMezPrHw7ujItIg",
+      "name": "rai1367"
+     }
+    ],
+    "browseId": "MPREb_fSVD2T2mkVK",
+    "audioPlaylistId": "OLAK5uy_lpoveWLOxrRrGWY8AUHrqJV2Cy6Z1rxcc",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/9FQRwjJox3HJLj2D3vDg5Sy3ORJU_WPbr5mwAfVh2OU2RgXAMf2q8bF4IMO1gLUfnkgOIaoZFU6snVo=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/9FQRwjJox3HJLj2D3vDg5Sy3ORJU_WPbr5mwAfVh2OU2RgXAMf2q8bF4IMO1gLUfnkgOIaoZFU6snVo=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "CUTIE MEW MEW MAGIC (Denpa Remix)",
+    "artists": [
+     {
+      "id": "UCA47amfS1GfMPjQmYC31H7Q",
+      "name": "aleon"
+     }
+    ],
+    "browseId": "MPREb_1l5qxvXl8Gb",
+    "audioPlaylistId": "OLAK5uy_l-eduEcX1mdsV_DU1vEqm_PRY-MVEXTr4",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/2xctU4rs-TSq-R9YR7loWae3AiwJAJYbRg9Id11xC1D-Cfn7nwFTlCJOzJ1oeK6eu5NaSaxVoKWrkho=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/2xctU4rs-TSq-R9YR7loWae3AiwJAJYbRg9Id11xC1D-Cfn7nwFTlCJOzJ1oeK6eu5NaSaxVoKWrkho=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "i drink and drive",
+    "artists": [
+     {
+      "id": "UCJM-TOSKOwLY-dA-9ikTa0g",
+      "name": "takumi"
+     }
+    ],
+    "browseId": "MPREb_vAyuGYAaMWd",
+    "audioPlaylistId": "OLAK5uy_mWDg2GqCq77keAfmUPHmKwr8iCoHz6L-k",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/2BDneUhhKMxBt_dWX2CclaH2dW9K6gbmHJwa4VKtdhaWi-5HEE0cTqthVDcq1MtEsifnDew9x7zZOS0k=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/2BDneUhhKMxBt_dWX2CclaH2dW9K6gbmHJwa4VKtdhaWi-5HEE0cTqthVDcq1MtEsifnDew9x7zZOS0k=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": true,
+    "type": "Single"
+   },
+   {
+    "title": "Borderline Girl (feat. NIJUUGO*A)",
+    "artists": [
+     {
+      "id": "UCCQarkgluDXXwlY7lXLbStQ",
+      "name": "Pips"
+     }
+    ],
+    "browseId": "MPREb_ScIOhkqkAaj",
+    "audioPlaylistId": "OLAK5uy_lS02LGLTnaSaKe0T5NogLOPzKJyttoCRY",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/S4ouDxd_KZwMcjb8FzRvx3D6ZkHWLZXdSK5MhoVU9RxwBIZmooophMpE-4fPWMuhvsoEhbTBC_bVJYI=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/S4ouDxd_KZwMcjb8FzRvx3D6ZkHWLZXdSK5MhoVU9RxwBIZmooophMpE-4fPWMuhvsoEhbTBC_bVJYI=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "Voices In My Head (feat. Kasane Teto)",
+    "artists": [
+     {
+      "id": "UCY8u4fMZsvN_Q0nSoaQldZw",
+      "name": "NIJUUGO*A"
+     }
+    ],
+    "browseId": "MPREb_v7WxBOn4shV",
+    "audioPlaylistId": "OLAK5uy_lseEDgd6uG2J6stb5Jy74bSNPE1oKjAcw",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/r0d9NJXz-WRAbXikVn2NuEMsFHtpvsYinHF0WN8fw5YFX_8nMp1FpmoTEre2h52xPgDGHrhGLDkjTLbl_w=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/r0d9NJXz-WRAbXikVn2NuEMsFHtpvsYinHF0WN8fw5YFX_8nMp1FpmoTEre2h52xPgDGHrhGLDkjTLbl_w=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": false,
+    "type": "Single"
+   },
+   {
+    "title": "Overclocked (feat. Kasane Teto)",
+    "artists": [
+     {
+      "id": "UCZUb7OIYVaJ9jPkXcVGvKww",
+      "name": "DryftiN"
+     }
+    ],
+    "browseId": "MPREb_dGKFWyC2LMA",
+    "audioPlaylistId": "OLAK5uy_mTBEfC8W1QArhH_HOLy0668JheaxZzd0Y",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/raF7MzAQmKcOFGzv_qYVhiwoGc_Uqzj-2_CO1lJFGiqnEL1iPUpjcBj-yNreXL9bK-fissbJoXhYQHE=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/raF7MzAQmKcOFGzv_qYVhiwoGc_Uqzj-2_CO1lJFGiqnEL1iPUpjcBj-yNreXL9bK-fissbJoXhYQHE=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": true,
+    "type": "Single"
+   },
+   {
+    "title": "Problems (Kasane Teto ver.)",
+    "artists": [
+     {
+      "id": "UCtl-lwY9hRep_0qU8dzQEnQ",
+      "name": "Alterclad"
+     }
+    ],
+    "browseId": "MPREb_a1Kn29Pa1AA",
+    "audioPlaylistId": "OLAK5uy_nUrojC6b1qSjUoGIPKJ5rRteq97mh5T98",
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/LTyLrsZPnLfnxYiCM7ZoBUx5VHAycX4mLnfmEqbujnCyoic8V5bBjndu-bE42mICaxbu_sDYfFyLzV8x_w=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/LTyLrsZPnLfnxYiCM7ZoBUx5VHAycX4mLnfmEqbujnCyoic8V5bBjndu-bE42mICaxbu_sDYfFyLzV8x_w=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ],
+    "isExplicit": true,
+    "type": "Single"
+   }
+  ],
+  "duration_seconds": 278
+ }
+}

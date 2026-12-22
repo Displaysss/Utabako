@@ -1,0 +1,10 @@
+[ar:Test Artist]
+[ti:Test Song]
+[al:Test Album]
+[offset:0]
+[00:12.40]Original line one
+[00:16.85]Original line two
+[00:20.00][01:05.50]Repeated chorus line
+[00:30.1]
+[00:35.123]Line with three-digit fraction
+[00:40.00]<00:40.00>Enhanced <00:40.50>word <00:41.00>tags

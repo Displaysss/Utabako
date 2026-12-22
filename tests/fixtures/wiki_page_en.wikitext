@@ -1,0 +1,7 @@
+| language = English
+{| class="wikitable lyrics table"
+|-
+| English test line one || || テスト訳その一
+|-
+| English test line two || || テスト訳その二
+|}

@@ -1,0 +1,48 @@
+{
+ "method": "get_song",
+ "args": {
+  "video_id": "crdr5HNJemk"
+ },
+ "result": {
+  "videoDetails": {
+   "videoId": "crdr5HNJemk",
+   "title": "I Wish That I Could Fall",
+   "lengthSeconds": "278",
+   "channelId": "UCtF4pm3ATF9WKDka0CaiL9g",
+   "isOwnerViewing": false,
+   "isCrawlable": true,
+   "thumbnail": {
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w60-h60-l90-rj",
+      "width": 60,
+      "height": 60
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w120-h120-l90-rj",
+      "width": 120,
+      "height": 120
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w226-h226-l90-rj",
+      "width": 226,
+      "height": 226
+     },
+     {
+      "url": "https://yt3.googleusercontent.com/bDx8hzy1MdCYDO_793tTzjxbNE0n2TOFpGSF3EQVzPKq7RGysnO_ph2RX684YsIlGa5BwamuRQbHsaPVrg=w544-h544-l90-rj",
+      "width": 544,
+      "height": 544
+     }
+    ]
+   },
+   "allowRatings": true,
+   "viewCount": "1466804",
+   "author": "Jamie Paige",
+   "isPrivate": false,
+   "isUnpluggedCorpus": false,
+   "musicVideoType": "MUSIC_VIDEO_TYPE_ATV",
+   "isLiveContent": false,
+   "isTvfilmVideo": false
+  }
+ }
+}

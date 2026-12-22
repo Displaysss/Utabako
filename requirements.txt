@@ -1,0 +1,8 @@
+httpx>=0.27
+Pillow>=10
+yt-dlp[default]
+mutagen
+ytmusicapi
+pykakasi
+PySide6-Essentials>=6.8
+PySide6-Addons>=6.8

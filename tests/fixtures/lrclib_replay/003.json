@@ -1,0 +1,9 @@
+{
+ "method": "GET",
+ "url": "https://lrclib.net/api/search",
+ "params": {
+  "q": "Test Song Test Producer"
+ },
+ "status": 200,
+ "text": "[]"
+}

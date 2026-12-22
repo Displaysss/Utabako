@@ -1,0 +1,74 @@
+[
+ {
+  "id": 101,
+  "name": "Test Song",
+  "trackName": "Test Song",
+  "artistName": "Test Producer feat. Hatsune Miku",
+  "albumName": "Test Album",
+  "duration": 252.0,
+  "instrumental": false,
+  "hasWordSync": true,
+  "plainLyrics": "Test line one\nTest line two\n\nTest line three",
+  "syncedLyrics": "[00:12.40]Test line one\n[00:16.85]Test line two\n[00:21.00]\n[00:25.50]Test line three"
+ },
+ {
+  "id": 102,
+  "name": "Test Song",
+  "trackName": "Test Song",
+  "artistName": "Test Producer feat. Hatsune Miku",
+  "albumName": "Test Album (Deluxe)",
+  "duration": 252.0,
+  "instrumental": false,
+  "hasWordSync": false,
+  "plainLyrics": "Test line one\nTest line two\n\nTest line three",
+  "syncedLyrics": null
+ },
+ {
+  "id": 103,
+  "name": "Test Song (Instrumental)",
+  "trackName": "Test Song (Instrumental)",
+  "artistName": "Test Producer feat. Hatsune Miku",
+  "albumName": "Test Album",
+  "duration": 252.0,
+  "instrumental": true,
+  "hasWordSync": false,
+  "plainLyrics": null,
+  "syncedLyrics": null
+ },
+ {
+  "id": 104,
+  "name": "Test Song (Karaoke)",
+  "trackName": "Test Song (Karaoke)",
+  "artistName": "Karaoke Band",
+  "albumName": "Karaoke Hits",
+  "duration": 252.0,
+  "instrumental": false,
+  "hasWordSync": false,
+  "plainLyrics": "Test line one\nTest line two\n\nTest line three",
+  "syncedLyrics": "[00:12.40]Test line one\n[00:16.85]Test line two\n[00:21.00]\n[00:25.50]Test line three"
+ },
+ {
+  "id": 105,
+  "name": "Another Song",
+  "trackName": "Another Song",
+  "artistName": "Someone Else",
+  "albumName": "Other",
+  "duration": 201.0,
+  "instrumental": false,
+  "hasWordSync": false,
+  "plainLyrics": "Test line one\nTest line two\n\nTest line three",
+  "syncedLyrics": null
+ },
+ {
+  "id": 106,
+  "name": "Test Song",
+  "trackName": "Test Song",
+  "artistName": "Test Producer",
+  "albumName": "Live Album",
+  "duration": 300.0,
+  "instrumental": false,
+  "hasWordSync": false,
+  "plainLyrics": "Test line one\nTest line two\n\nTest line three",
+  "syncedLyrics": null
+ }
+]

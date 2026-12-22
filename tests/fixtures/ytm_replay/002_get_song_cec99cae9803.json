@@ -1,0 +1,45 @@
+{
+ "method": "get_song",
+ "args": {
+  "video_id": "FftLImzl1-k"
+ },
+ "result": {
+  "videoDetails": {
+   "videoId": "FftLImzl1-k",
+   "title": "I Wish That I Could Fall",
+   "lengthSeconds": "297",
+   "channelId": "UCDsaRDKTCsGBJMUKx-KtukA",
+   "isOwnerViewing": false,
+   "isCrawlable": true,
+   "thumbnail": {
+    "thumbnails": [
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AOn4CLAEkPViWLwdjXRQNefYD28bQb-uZA",
+      "width": 400,
+      "height": 225
+     },
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/hq720.jpg?sqp=-oaymwEXCKAGEMIDIAQqCwjVARCqCBh4INgESFo&rs=AOn4CLB2ShfMaEv7V-ycAinO8XIoejHxlA",
+      "width": 800,
+      "height": 450
+     },
+     {
+      "url": "https://i.ytimg.com/vi/FftLImzl1-k/hq720.jpg?sqp=-oaymwEXCNUGEOADIAQqCwjVARCqCBh4INgESFo&rs=AOn4CLB_YlNgAnIkyRZ078v4L_H0lsHNlg",
+      "width": 853,
+      "height": 480
+     }
+    ]
+   },
+   "allowRatings": true,
+   "viewCount": "3610518",
+   "author": "Jamie Paige",
+   "isLowLatencyLiveStream": false,
+   "isPrivate": false,
+   "isUnpluggedCorpus": false,
+   "latencyClass": "MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_NORMAL",
+   "musicVideoType": "MUSIC_VIDEO_TYPE_OMV",
+   "isLiveContent": false,
+   "isTvfilmVideo": false
+  }
+ }
+}
