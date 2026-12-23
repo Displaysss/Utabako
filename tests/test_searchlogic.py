@@ -31,8 +31,8 @@ class SearchLogicTest(unittest.TestCase):
                 return [{"videoId": "a", "title": "Idol", "artists": [{"name": "YOASOBI"}]},
                         {"videoId": "b", "title": "Yoasobi Night", "artists": [{"name": "Someone"}]}]
 
-        self.assertEqual([r.video_id for r in sl.run_search("yoasobi", Backend(), "artist")], ["a"])
-        self.assertEqual([r.video_id for r in sl.run_search("yoasobi", Backend(), "song")], ["b"])
+        self.assertEqual([(r.video_id, r.more) for r in sl.run_search("yoasobi", Backend(), "artist")], [("a", False), ("b", True)])
+        self.assertEqual([(r.video_id, r.more) for r in sl.run_search("yoasobi", Backend(), "song")], [("b", False), ("a", True)])
         weak = sl.run_search("nothing", Backend(), "artist")
         self.assertTrue(len(weak) == 2 and all(r.weak for r in weak))
 

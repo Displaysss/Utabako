@@ -6,9 +6,9 @@ from app.core.meta import links, search, ytm
 from app.core.models import normalize_text
 
 MAX_ROWS = 10
-FILTERED_ROWS = 20
-ALBUM_ROWS = 50
-MAX_ALBUMS = 3
+MORE_ROWS = 200
+ALBUM_ROWS = 200
+MAX_ALBUMS = 10
 MODES = {"artist": "Artist", "song": "Song", "album": "Album"}
 
 
@@ -21,6 +21,8 @@ class Row:
     badge: str
     best: bool
     weak: bool
+    more: bool = False
+    seconds: float = 0
 
     @property
     def link(self) -> str:
@@ -46,7 +48,8 @@ def rows_from(found) -> list[Row]:
     for h in sorted(hits, key=lambda h: h.meta.video_id != best):
         m = h.meta
         detail = " · ".join(p for p in (m.album, length(m.duration)) if p)
-        rows.setdefault(m.video_id, Row(m.video_id, m.title, m.artist_line, detail, h.badge, m.video_id == best, not h.accepted))
+        rows.setdefault(m.video_id, Row(m.video_id, m.title, m.artist_line, detail, h.badge, m.video_id == best, not h.accepted,
+                                          seconds=m.duration or 0))
     return list(rows.values())[:MAX_ROWS]
 
 
@@ -54,19 +57,34 @@ def _plain(text: str) -> str:
     return normalize_text(text) or (text or "").casefold().strip()
 
 
-def _row(meta, *, weak: bool) -> Row:
+def _row(meta, *, weak: bool, more: bool = False) -> Row:
     detail = " · ".join(p for p in (meta.album, length(meta.duration)) if p)
     badge = {"topic": "Topic", "mv": "MV"}.get(meta.source_kind, "Other")
-    return Row(meta.video_id, meta.title, meta.artist_line, detail, badge, False, weak)
+    return Row(meta.video_id, meta.title, meta.artist_line, detail, badge, False, weak, more, meta.duration or 0)
 
 
 def _by_field(text: str, mode: str, backend) -> list[Row]:
     wanted = _plain(text)
-    found = ytm.search_songs(backend, text, limit=FILTERED_ROWS * 2)
+    found = ytm.search_songs(backend, text, limit=MORE_ROWS)
     unique = list({m.video_id: m for m in found}.values())
     value = (lambda m: " ".join(m.artists)) if mode == "artist" else (lambda m: m.title)
     hits = [m for m in unique if wanted in _plain(value(m))]
-    return [_row(m, weak=not hits) for m in (hits or unique)[:FILTERED_ROWS]]
+    if not hits:
+        return [_row(m, weak=True) for m in unique]
+    return [_row(m, weak=False) for m in hits] + [_row(m, weak=False, more=True) for m in unique if m not in hits]
+
+
+def _everything(text: str, backend) -> list[Row]:
+    best = rows_from(search.find_track(backend, search.build_query(text)))
+    seen = {r.video_id for r in best}
+    try:
+        found = ytm.search_songs(backend, text, limit=MORE_ROWS)
+    except ytm.YtmError:
+        if not best:
+            raise
+        found = []
+    extra = {m.video_id: m for m in found if m.video_id and m.video_id not in seen}
+    return best + [_row(m, weak=False, more=True) for m in extra.values()]
 
 
 def _album_rows(text: str, backend) -> list[Row]:
@@ -98,7 +116,7 @@ def _album_rows(text: str, backend) -> list[Row]:
 def run_search(text: str, backend=None, mode: str | None = None) -> list[Row]:
     backend = backend or ytm.RealBackend()
     if mode is None:
-        return rows_from(search.find_track(backend, search.build_query(text)))
+        return _everything(text, backend)
     if mode == "album":
         return _album_rows(text, backend)
     return _by_field(text, mode, backend)

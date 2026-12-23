@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QCheckBox, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from app.core.meta import playlist
-from app.gui import previewlogic, searchlogic
+from app.gui import owned, previewlogic, searchlogic
+from app.gui.songgrid import SongGrid
+from app.gui.tasks import TaskRunner
 from app.gui.tageditor import TagEditor
 
 from app.gui.context import AppContext
@@ -35,7 +37,13 @@ class SearchPage(Page):
         row.addWidget(self.input, 1)
         row.addWidget(self.add_button)
         lay.addLayout(row)
-        lay.addWidget(self._mode_bar(), 0, Qt.AlignmentFlag.AlignLeft)
+        options = QHBoxLayout()
+        options.addWidget(self._mode_bar())
+        options.addStretch(1)
+        self.hide_owned = QCheckBox("Hide songs in my library")
+        self.hide_owned.setChecked(True)
+        options.addWidget(self.hide_owned)
+        lay.addLayout(options)
         self.status = muted(QLabel(""))
         self.status.setWordWrap(True)
         self.status.hide()
@@ -54,13 +62,21 @@ class SearchPage(Page):
         self.results_layout = QVBoxLayout(body)
         self.results_layout.setContentsMargins(0, 0, 0, 0)
         self.results_layout.setSpacing(8)
+        self.owned = owned.Owned()
+        self.thumbs = TaskRunner(self, max_threads=6)
+        self.best = SongGrid(self._card, self.thumbs, title="Best matches", is_owned=self._owned_path,
+                             action=("Add all", self._add_all))
+        self.more = SongGrid(self._card, self.thumbs, title="More results", is_owned=self._owned_path, footer=True,
+                             action=("Sort by length", self._sort_by_length))
+        for grid in (self.best, self.more):
+            self.results_layout.addWidget(grid)
+            self.hide_owned.toggled.connect(grid.set_hide_owned)
         self.results_layout.addStretch(1)
         self.scroll.setWidget(body)
         body.setAutoFillBackground(False)
         self.scroll.viewport().setAutoFillBackground(False)
         lay.addWidget(self.scroll, 1)
         self._search_number = 0
-        self.cards: list[MediaCard] = []
         self.activity_panel = surface(QFrame())
         self.activity_panel.setObjectName("glassCard")
         activity_layout = QVBoxLayout(self.activity_panel)
@@ -235,26 +251,53 @@ class SearchPage(Page):
         if number == self._search_number:
             self._say(f"The search did not work: {exc}")
 
+    @property
+    def cards(self) -> list[MediaCard]:
+        return self.best.cards + self.more.cards
+
+    def _owned_path(self, row) -> str | None:
+        return self.owned.find(row.video_id, row.title, row.artist)
+
     def _show_rows(self, rows: list) -> None:
-        for card in self.cards:
-            card.hide()
-            card.deleteLater()
-        self.cards = []
-        for row in rows:
-            tags = f"{row.badge} · Best match" if row.best else row.badge
-            card = MediaCard(row.title, row.artist, " · ".join(p for p in (tags, row.detail) if p), artwork_size=48,
-                             motion_allowed=self.ctx.motion_enabled)
-            button = secondary(QPushButton("Add to queue"))
+        if rows:
+            self.owned = owned.load(self.ctx.service)
+        self.best.set_rows([r for r in rows if not r.more])
+        self.more.set_rows([r for r in rows if r.more])
+
+    def _card(self, row, runner) -> MediaCard:
+        tags = f"{row.badge} · Best match" if row.best else row.badge
+        card = MediaCard(row.title, row.artist, " · ".join(p for p in (tags, row.detail) if p), artwork_size=48,
+                         motion_allowed=self.ctx.motion_enabled)
+        path = self._owned_path(row)
+        if path:
+            card.layout().addWidget(muted(QLabel("In library")))
+            button = secondary(QPushButton("Play"))
+            button.setAccessibleName(f"Play {row.title} from your library")
+            button.clicked.connect(lambda _checked=False, p=path: self.ctx.play([p]))
+        else:
+            button = secondary(QPushButton("Add"))
             button.setAccessibleName(f"Add {row.title} by {row.artist} ({row.badge}) to the queue")
+            button.setToolTip("Add to queue")
             button.clicked.connect(lambda _checked=False, r=row, b=button: self._add_row(r, b))
-            card.layout().addWidget(button)
-            thumbs.load_into(card, row.video_id, self.ctx.tasks)
-            edit = secondary(QPushButton("Edit tags"))
-            edit.setAccessibleName(f"Edit the tags of {row.title} before adding")
-            edit.clicked.connect(lambda _checked=False, r=row: self.preview(r.link))
-            card.layout().addWidget(edit)
-            self.results_layout.insertWidget(self.results_layout.count() - 1, card)
-            self.cards.append(card)
+        card.layout().addWidget(button)
+        edit = secondary(QPushButton("Edit"))
+        edit.setAccessibleName(f"Edit the tags of {row.title} before adding")
+        edit.setToolTip("Edit tags before adding")
+        edit.clicked.connect(lambda _checked=False, r=row: self.preview(r.link))
+        card.layout().addWidget(edit)
+        thumbs.load_into(card, row.video_id, runner)
+        return card
+
+    def _add_all(self, grid: SongGrid) -> None:
+        rows = [r for r in grid.visible_rows() if not self._owned_path(r)]
+        if not rows:
+            return
+        results = self.ctx.service.add_inputs([r.link for r in rows])
+        added = sum(1 for r in results if r.ok and r.created)
+        self.log.appendPlainText(f"{added} added to the queue, {len(results) - added} already queued or not added")
+
+    def _sort_by_length(self, grid: SongGrid) -> None:
+        grid.set_rows(sorted(grid.rows, key=lambda r: r.seconds or float("inf")))
 
     def _add_row(self, row, button: QPushButton) -> None:
         result = self.ctx.service.add_inputs([row.link])[0]

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from PySide6.QtWidgets import QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from app.core.models import JobState
 from app.gui.widgets import round_popup
-from app.gui import discoverlogic, thumbs, vocalogic
+from app.gui import discoverlogic, owned, thumbs, vocalogic
+from app.gui.songgrid import SongGrid
+from app.gui.tasks import TaskRunner
 from app.gui.context import AppContext
 from app.gui.pages.base import Page, line_input, muted, page_header, secondary
 from app.gui.widgets import MediaCard
@@ -31,6 +32,10 @@ class DiscoverPage(Page):
             self.tabs.addButton(b)
             tabs.addWidget(b)
         tabs.addStretch(1)
+        self.hide_owned = QCheckBox("Hide songs in my library")
+        self.hide_owned.setChecked(True)
+        self.hide_owned.toggled.connect(lambda on: [grid.set_hide_owned(on) for grid in self.grids])
+        tabs.addWidget(self.hide_owned)
         self.country = round_popup(QComboBox())
         self.country.setAccessibleName("Chart country")
         for code, name in discoverlogic.COUNTRIES:
@@ -70,7 +75,9 @@ class DiscoverPage(Page):
         body.setAutoFillBackground(False)
         scroll.viewport().setAutoFillBackground(False)
         lay.addWidget(scroll, 1)
-        self.cards: list[MediaCard] = []
+        self.grids: list[SongGrid] = []
+        self.owned = owned.Owned()
+        self.thumbs = TaskRunner(self, max_threads=6)
         self._loaded = False
         self.refresh.clicked.connect(self.load)
 
@@ -103,17 +110,16 @@ class DiscoverPage(Page):
         self.country.setVisible(self._tab == "charts")
         self.back.setVisible(len(self._path) > 1)
         self._fill([])
+        self.owned = owned.load(self.ctx.service)
         self.artist.setVisible(self._tab == "vocadb")
         if self._tab == "foryou":
-            done = self.ctx.service.queue.list([JobState.DONE], limit=500, newest_first=True)
-            ids = [j.result["video_id"] for j in done if j.result.get("video_id")]
-            if not ids:
+            history = owned.history(self.ctx.service)
+            if not history:
                 self.status.setText("Download a few songs first. Recommendations are based on them.")
                 return
 
             def work():
-                rows = discoverlogic.fetch(ids[:discoverlogic.SEEDS], set(ids))
-                return [discoverlogic.entry("song", r["title"], r["video_id"], r["artist"]) for r in rows]
+                return discoverlogic.shelves(history)
         elif self._tab == "vocadb":
             kind, value = self._path[-1]
             settings = self.ctx.service.settings
@@ -139,26 +145,49 @@ class DiscoverPage(Page):
         self.status.setText("" if rows else "Nothing found here.")
         self._fill(rows)
 
+    @property
+    def cards(self) -> list[MediaCard]:
+        return [card for grid in self.grids for card in grid.cards]
+
     def _fill(self, rows: list) -> None:
-        for card in self.cards:
-            card.hide()
-            card.deleteLater()
-        self.cards = []
-        for r in rows:
-            card = MediaCard(r["title"], r["detail"], artwork_size=48, motion_allowed=self.ctx.motion_enabled)
-            song = r["kind"] in ("song", "input")
-            button = secondary(QPushButton("Add to queue" if song else "Open"))
-            button.setAccessibleName(f"{button.text()}: {r['title']}")
-            if song:
-                link = r["value"] if r["kind"] == "input" else f"https://music.youtube.com/watch?v={r['value']}"
-                button.clicked.connect(lambda _c=False, v=link, b=button: self._add(v, b))
-            else:
-                button.clicked.connect(lambda _c=False, k=r["kind"], v=r["value"]: self._open(k, v))
-            card.layout().addWidget(button)
-            if song:
-                thumbs.load_into(card, r["value"], self.ctx.tasks)
-            self.list.insertWidget(self.list.count() - 1, card)
-            self.cards.append(card)
+        for grid in self.grids:
+            grid.hide()
+            grid.deleteLater()
+        self.grids = []
+        if not rows:
+            return
+        sections = rows if isinstance(rows[0], tuple) else [("", rows)]
+        for title, entries in sections:
+            grid = SongGrid(self._card, self.thumbs, title=title, is_owned=self._owned_path)
+            grid.hide_owned = self.hide_owned.isChecked()
+            self.list.insertWidget(self.list.count() - 1, grid)
+            grid.set_rows(entries)
+            self.grids.append(grid)
+
+    def _owned_path(self, r: dict) -> str | None:
+        if r["kind"] not in ("song", "input"):
+            return None
+        return self.owned.find(r["value"], r["title"], r["detail"])
+
+    def _card(self, r: dict, runner) -> MediaCard:
+        card = MediaCard(r["title"], r["detail"], artwork_size=48, motion_allowed=self.ctx.motion_enabled)
+        song = r["kind"] in ("song", "input")
+        path = self._owned_path(r)
+        if path:
+            card.layout().addWidget(muted(QLabel("In library")))
+        button = secondary(QPushButton("Play" if path else "Add to queue" if song else "Open"))
+        button.setAccessibleName(f"{button.text()}: {r['title']}")
+        if path:
+            button.clicked.connect(lambda _c=False, p=path: self.ctx.play([p]))
+        elif song:
+            link = r["value"] if r["kind"] == "input" else f"https://music.youtube.com/watch?v={r['value']}"
+            button.clicked.connect(lambda _c=False, v=link, b=button: self._add(v, b))
+        else:
+            button.clicked.connect(lambda _c=False, k=r["kind"], v=r["value"]: self._open(k, v))
+        card.layout().addWidget(button)
+        if song:
+            thumbs.load_into(card, r["value"], runner)
+        return card
 
     def _add(self, text: str, button: QPushButton) -> None:
         result = self.ctx.service.add_inputs([text])[0]

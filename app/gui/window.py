@@ -321,8 +321,6 @@ class MainWindow(QMainWindow):
         self._last_status = status
         if message and self.tray is not None:
             self.tray.showMessage(APP_NAME, message)
-        if self._mini is not None:
-            self._mini.queue.setText(line)
         self.status_label.setText(line)
         summary = status.summary()
         self.queue_summary.setText(f"QUEUE\n{summary}")
@@ -337,9 +335,9 @@ class MainWindow(QMainWindow):
 
     def show_mini(self) -> None:
         if self._mini is None:
-            self._mini = MiniPlayer(self.player)
+            self._mini = MiniPlayer(self.player, self.theme, self.motion_enabled,
+                                    lambda: self.centralWidget().pixmap)
             self._mini.restore.connect(self.show_full)
-        self._mini.queue.setText(self.status_label.text())
         self._mini.refresh()
         self._mini.show()
         self.hide()

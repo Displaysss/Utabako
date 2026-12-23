@@ -20,6 +20,7 @@ from app.gui.synclogic import TapSync
 
 class PlayerBar(QFrame):
     changed = Signal()
+    moved = Signal(int, int)
 
     def __init__(self, notify, parent=None, settings=None, output_dir=None, tasks=None) -> None:
         super().__init__(parent)
@@ -30,6 +31,8 @@ class PlayerBar(QFrame):
         self.syncing = False
         self.playlist = PlayList()
         self.media = None
+        self.song: tuple[str, str] = ("", "")
+        self.art, self.art_data = QPixmap(), None
         row = QHBoxLayout(self)
         self.cover = QLabel()
         self.cover.setFixedSize(48, 48)
@@ -113,17 +116,20 @@ class PlayerBar(QFrame):
     def _show(self, path: str) -> None:
         title, artist, pixmap = Path(path).stem, "", QPixmap()
         self._lines = []
+        self.art_data = None
         try:
             tags = handler_for(path).read(path)
             title, artist = tags.title or title, tags.artist or ""
             self._lines = build(tags.lyrics, tags.synced)
             if tags.cover:
                 pixmap.loadFromData(tags.cover.data)
+                self.art_data = tags.cover.data
         except Exception:
             pass
         for label, text in ((self.title, title), (self.artist, artist)):
             label.setText(label.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, 150))
             label.setToolTip(text)
+        self.song, self.art = (title, artist), pixmap
         if not pixmap.isNull():
             pixmap = pixmap.scaled(48, 48, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self.cover.setPixmap(pixmap)
@@ -133,7 +139,12 @@ class PlayerBar(QFrame):
             self.lyrics_window.set_lines(title, self._lines)
         self.show()
 
+    @property
+    def lines(self) -> list:
+        return self._lines
+
     def _position(self, ms: int) -> None:
+        self.moved.emit(ms, self.media.duration())
         if self.lyrics_window is not None and self.lyrics_window.isVisible():
             self.lyrics_window.set_position(ms)
         if not self.seek.isSliderDown():
