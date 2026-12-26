@@ -15,7 +15,7 @@ class PhoneCard(QFrame):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(20, 20, 20, 20)
         lay.setSpacing(10)
-        self.toggle = QCheckBox("Let my iPhone get songs over home Wi-Fi")
+        self.toggle = QCheckBox("Let my iPhone get and download songs over home Wi-Fi")
         self.toggle.setChecked(self.link.enabled)
         lay.addWidget(self.toggle)
         row = QHBoxLayout()

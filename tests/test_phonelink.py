@@ -63,6 +63,21 @@ class PhoneLinkTest(unittest.TestCase):
         self.assertEqual(self.call(f"/song/{key}/lyrics", token)[1].decode(), "[00:01.50]歌")
         self.assertEqual(self.call("/song/../file", token)[0], 404)
 
+    def test_search_queue_and_job(self):
+        token = self.pair()
+        done = Path(self.link._folder()) / "one" / "song.mp3"
+        row = SimpleNamespace(id=7, title="t", artist="a", state="done", percent=None, error="", path=str(done))
+        self.link.desk = SimpleNamespace(search=lambda q: [{"id": q}], add=lambda v: 7,
+                                         job=lambda i: row if i == 7 else None)
+        found = json.loads(self.call("/search?q=%E6%AD%8C", token)[1])["songs"]
+        self.assertEqual(found, [{"id": "歌"}])
+        self.assertEqual(json.loads(self.call("/jobs", token, {"id": "abcdefghijk"})[1]), {"id": 7})
+        self.assertEqual(self.call("/jobs", token, {"id": "../etc"})[0], 400)
+        self.assertEqual(self.call("/jobs", "wrong", {"id": "abcdefghijk"})[0], 401)
+        songs = json.loads(self.call("/songs", token)[1])["songs"]
+        self.assertEqual(json.loads(self.call("/jobs/7", token)[1])["song"], songs[0]["id"])
+        self.assertEqual(self.call("/jobs/8", token)[0], 404)
+
     def test_forget(self):
         token = self.pair()
         self.link.forget()

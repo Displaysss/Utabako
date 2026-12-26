@@ -6,6 +6,7 @@ import ipaddress
 import json
 import logging
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -13,6 +14,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 log = logging.getLogger(__name__)
 
@@ -52,15 +54,46 @@ def local_addresses() -> list[str]:
     return [a for a in dict.fromkeys(found) if not a.startswith("127.")]
 
 
+def _key(path: Path, folder: Path) -> str:
+    return hashlib.sha1(path.relative_to(folder).as_posix().encode()).hexdigest()[:16]
+
+
+class Desk:
+    def __init__(self, service) -> None:
+        self._service = service
+
+    def search(self, text: str) -> list[dict]:
+        from app.core.meta import links
+        from app.gui import searchlogic
+
+        link = links.parse_link(text)
+        if link.kind == "video" and link.video_id:
+            return [{"id": link.video_id, "title": "YouTube link", "artist": "", "detail": link.video_id}]
+        if link.kind != "text":
+            return []
+        return [{"id": r.video_id, "title": r.title, "artist": r.artist, "detail": r.detail}
+                for r in searchlogic.run_search(text)[:30]]
+
+    def add(self, video_id: str) -> int:
+        result = self._service.add_inputs([f"https://music.youtube.com/watch?v={video_id}"])[0]
+        if not result.ok:
+            raise ValueError(result.error)
+        return int(result.job.id)
+
+    def job(self, job_id: int):
+        return self._service.job(job_id)
+
+
 def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 class PhoneLink:
-    def __init__(self, folder, store: Path, reader=read_tags) -> None:
+    def __init__(self, folder, store: Path, reader=read_tags, desk=None) -> None:
         self._folder = folder
         self._store = Path(store)
         self._reader = reader
+        self.desk = desk
         self._lock = threading.Lock()
         self._server: ThreadingHTTPServer | None = None
         self._code = ""
@@ -167,7 +200,7 @@ class PhoneLink:
             except Exception:
                 log.warning("phone link skipped %s", path, exc_info=True)
                 continue
-            key = hashlib.sha1(path.relative_to(folder).as_posix().encode()).hexdigest()[:16]
+            key = _key(path, folder)
             name, n = path.name, 1
             while name.casefold() in used:
                 n += 1
@@ -187,6 +220,19 @@ class PhoneLink:
         info = {"title": tags.title or path.stem, "artist": tags.artist or "", "lyrics": bool(lrc_of(tags))}
         self._tags[str(path)] = (mtime, info)
         return info
+
+    def job(self, job_id: int) -> dict | None:
+        row = self.desk.job(job_id)
+        if row is None:
+            return None
+        song = ""
+        if row.state == "done" and row.path.lower().endswith(EXTENSIONS):
+            try:
+                song = _key(Path(row.path), Path(self._folder()))
+            except ValueError:
+                pass
+        return {"id": row.id, "title": row.title, "artist": row.artist, "state": row.state,
+                "percent": row.percent, "error": row.error, "song": song}
 
     def path_of(self, key: str) -> Path | None:
         with self._lock:
@@ -218,30 +264,72 @@ class _Handler(BaseHTTPRequestHandler):
         return address.is_private or address.is_loopback
 
     def do_POST(self) -> None:
-        if not self._local() or self.path != "/pair":
+        if not self._local() or self.path not in ("/pair", "/jobs"):
             return self._json(404, {"error": "not found"})
+        if self.path == "/jobs" and not self._allowed():
+            return self._json(401, {"error": "not paired"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 1024:
                 raise ValueError
-            code = str(json.loads(self.rfile.read(length))["code"])
+            body = json.loads(self.rfile.read(length))
+            value = str(body["code" if self.path == "/pair" else "id"])
         except (ValueError, KeyError, TypeError):
             return self._json(400, {"error": "bad request"})
+        if self.path == "/jobs":
+            return self._queue(value)
+        code = value
         token = self.server.link.pair(code)
         if token is None:
             return self._json(403, {"error": "wrong or expired code"})
         self._json(200, {"token": token, "name": socket.gethostname()})
 
+    def _allowed(self) -> bool:
+        return self.server.link.allows(self.headers.get("Authorization", "").removeprefix("Bearer "))
+
+    def _queue(self, video_id: str) -> None:
+        desk = self.server.link.desk
+        if desk is None or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            return self._json(400, {"error": "bad request"})
+        try:
+            job_id = desk.add(video_id)
+        except Exception:
+            log.warning("phone link could not queue %s", video_id, exc_info=True)
+            return self._json(500, {"error": "could not queue the song"})
+        self._json(200, {"id": job_id})
+
+    def _search(self, text: str) -> None:
+        desk = self.server.link.desk
+        if desk is None or not text.strip() or len(text) > 300:
+            return self._json(400, {"error": "bad request"})
+        try:
+            found = desk.search(text.strip())
+        except Exception:
+            log.warning("phone link search failed", exc_info=True)
+            return self._json(502, {"error": "search failed"})
+        self._json(200, {"songs": found})
+
+    def _job(self, number: str) -> None:
+        link = self.server.link
+        found = link.job(int(number)) if link.desk and number.isdecimal() and len(number) < 12 else None
+        if found is None:
+            return self._json(404, {"error": "no such job"})
+        self._json(200, found)
+
     def do_GET(self) -> None:
         link = self.server.link
         if not self._local():
             return self._json(404, {"error": "not found"})
-        token = self.headers.get("Authorization", "").removeprefix("Bearer ")
-        if not link.allows(token):
+        if not self._allowed():
             return self._json(401, {"error": "not paired"})
         if self.path == "/songs":
             return self._json(200, {"songs": link.songs()})
+        url = urlsplit(self.path)
+        if url.path == "/search":
+            return self._search(parse_qs(url.query).get("q", [""])[0])
         parts = self.path.strip("/").split("/")
+        if len(parts) == 2 and parts[0] == "jobs":
+            return self._job(parts[1])
         if len(parts) != 3 or parts[0] != "song":
             return self._json(404, {"error": "not found"})
         path = link.path_of(parts[1])
@@ -269,5 +357,5 @@ _shared: PhoneLink | None = None
 def shared(service) -> PhoneLink:
     global _shared
     if _shared is None:
-        _shared = PhoneLink(service.output_dir, service.data_dir() / "phonelink.json")
+        _shared = PhoneLink(service.output_dir, service.data_dir() / "phonelink.json", desk=Desk(service))
     return _shared
