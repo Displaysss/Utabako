@@ -6,6 +6,7 @@ import secrets
 import shutil
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -13,6 +14,7 @@ log = logging.getLogger(__name__)
 AUDIO = (".mp3", ".m4a", ".aac", ".wav")
 MAX_AUDIO = 200 * 1024 * 1024
 KEEP = 20
+UPLOAD_SECONDS = 600
 
 
 def is_paired(texts: list[str]) -> bool:
@@ -111,14 +113,16 @@ class SyncDesk:
             raise ValueError("unsupported audio")
         key = secrets.token_hex(8)
         with self._lock:
-            finished = [k for k, j in self._jobs.items() if j["state"] in ("done", "failed")]
+            stale = time.monotonic() - UPLOAD_SECONDS
+            finished = [k for k, j in self._jobs.items()
+                        if j["state"] in ("done", "failed") or (j["state"] == "new" and j["made"] < stale)]
             for old in finished[:max(0, len(self._jobs) - KEEP + 1)]:
                 del self._jobs[old]
             if len(self._jobs) >= KEEP:
                 raise ValueError("too many songs waiting")
             self._jobs[key] = {"state": "new", "message": "Waiting for the song", "lrc": "", "suffix": suffix,
                                "title": title or Path(name).stem, "artist": artist, "lyrics": lyrics,
-                               "duration": duration}
+                               "duration": duration, "made": time.monotonic()}
         return key
 
     def receive(self, key: str, stream, length: int) -> bool:

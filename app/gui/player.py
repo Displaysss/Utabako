@@ -171,7 +171,6 @@ class PlayerBar(QFrame):
             return
         if self.media.source().isEmpty():
             self.media.setSource(QUrl.fromLocalFile(path))
-        self.syncing = True
         dialog = SyncDialog(sync, self.media, self)
         dialog.suggested_name = str(Path(path).with_suffix(".lrc"))
 
@@ -185,8 +184,11 @@ class PlayerBar(QFrame):
         if self.tasks is not None:
             ffmpeg = tools.download_tools(self.settings())[0]
             self.tasks.submit(lambda: peaks.load(path, paths.data_dir() / "peaks", ffmpeg), show_peaks)
-        accepted = dialog.exec()
-        self.syncing = False
+        self.syncing = True
+        try:
+            accepted = dialog.exec()
+        finally:
+            self.syncing = False
         if not accepted:
             return
         self.release()

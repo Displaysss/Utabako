@@ -127,6 +127,26 @@ class PhoneLinkTest(unittest.TestCase):
         self.assertEqual(sorted(s["title"] for s in found), ["aa 1", "bb 0", "bb 1"])
         self.assertEqual(self.call("/discover", "wrong", body)[0], 401)
 
+    def test_done_song_is_not_queued_again(self):
+        folder = Path(self.link._folder())
+        row = SimpleNamespace(id=3, input="https://music.youtube.com/watch?v=abcdefghijk",
+                              path=str(folder / "one" / "song.mp3"))
+        queued = []
+        service = SimpleNamespace(jobs=lambda *a, **k: [row], output_dir=lambda: folder,
+                                  add_inputs=lambda x: queued.append(x))
+        self.assertEqual(Desk(service).add("abcdefghijk"), 3)
+        self.assertEqual(queued, [])
+
+    def test_abandoned_uploads_make_room(self):
+        desk = SyncDesk(None)
+        for _ in range(20):
+            desk.create("a.mp3", "", "", "", None)
+        with self.assertRaises(ValueError):
+            desk.create("a.mp3", "", "", "", None)
+        for job in desk._jobs.values():
+            job["made"] -= 3600
+        desk.create("a.mp3", "", "", "", None)
+
     def test_forget(self):
         token = self.pair()
         self.link.forget()

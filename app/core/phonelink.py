@@ -130,6 +130,13 @@ class Desk:
         return list(mixed.values())[:30]
 
     def add(self, video_id: str) -> int:
+        from app.core.download.queue import input_key
+        from app.core.models import JobState
+
+        for row in self._service.jobs((JobState.DONE,), newest_first=True):
+            if (input_key(row.input) == f"v:{video_id}" and row.path.lower().endswith(EXTENSIONS)
+                    and Path(row.path).is_file() and Path(row.path).is_relative_to(self._service.output_dir())):
+                return row.id
         result = self._service.add_inputs([f"https://music.youtube.com/watch?v={video_id}"])[0]
         if not result.ok:
             raise ValueError(result.error)
@@ -137,6 +144,11 @@ class Desk:
 
     def job(self, job_id: int):
         return self._service.job(job_id)
+
+
+class _Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
+    daemon_threads = True
 
 
 def _digest(token: str) -> str:
@@ -197,8 +209,7 @@ class PhoneLink:
     def start(self, host: str = "0.0.0.0", port: int = PORT) -> None:
         if self._server is not None:
             return
-        server = ThreadingHTTPServer((host, port), _Handler)
-        server.daemon_threads = True
+        server = _Server((host, port), _Handler)
         server.link = self
         self._server = server
         threading.Thread(target=server.serve_forever, name="phonelink", daemon=True).start()
@@ -295,6 +306,10 @@ class PhoneLink:
     def path_of(self, key: str) -> Path | None:
         with self._lock:
             path = self._paths.get(key)
+        if path is None:
+            self.songs()
+            with self._lock:
+                path = self._paths.get(key)
         return path if path and path.is_file() else None
 
     def lyrics_of(self, path: Path) -> str:
