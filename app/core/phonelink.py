@@ -6,15 +6,19 @@ import ipaddress
 import json
 import logging
 import os
+import random
 import re
 import secrets
 import shutil
 import socket
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+from app.core.phonesync import SyncDesk
 
 log = logging.getLogger(__name__)
 
@@ -59,20 +63,71 @@ def _key(path: Path, folder: Path) -> str:
 
 
 class Desk:
-    def __init__(self, service) -> None:
+    def __init__(self, service, backend=None) -> None:
         self._service = service
+        self._backend = backend
+        self._cache: dict[tuple[str, str], list] = {}
+
+    def _find(self, text: str, kind: str = "songs") -> list:
+        from app.core.meta import ytm
+
+        key = (kind, text.casefold())
+        if key not in self._cache:
+            if self._backend is None:
+                self._backend = ytm.RealBackend()
+            found = ytm.search_songs(self._backend, text, limit=20, kind=kind)
+            if len(self._cache) >= 100:
+                self._cache.clear()
+            self._cache[key] = found
+        return self._cache[key]
+
+    @staticmethod
+    def _rows(found) -> list[dict]:
+        rows = {}
+        for meta in found:
+            if meta.video_id:
+                minutes = f"{int(meta.duration) // 60}:{int(meta.duration) % 60:02d}" if meta.duration else ""
+                rows.setdefault(meta.video_id, {
+                    "id": meta.video_id, "title": meta.title, "artist": meta.artist_line,
+                    "detail": " · ".join(p for p in (meta.album, minutes) if p), "cover": meta.cover_url or ""})
+        return list(rows.values())
 
     def search(self, text: str) -> list[dict]:
         from app.core.meta import links
-        from app.gui import searchlogic
 
         link = links.parse_link(text)
         if link.kind == "video" and link.video_id:
             return [{"id": link.video_id, "title": "YouTube link", "artist": "", "detail": link.video_id}]
         if link.kind != "text":
             return []
-        return [{"id": r.video_id, "title": r.title, "artist": r.artist, "detail": r.detail}
-                for r in searchlogic.run_search(text)[:30]]
+        return self._rows(self._find(text) or self._find(text, "videos"))
+
+    def discover(self, artists: list[str], have: list[str]) -> list[dict]:
+        from app.core.models import normalize_text
+
+        def one(artist):
+            try:
+                return self._rows(self._find(artist))
+            except Exception:
+                log.warning("discover search failed for %s", artist, exc_info=True)
+                return None
+
+        if not artists:
+            return []
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            groups = list(pool.map(one, artists[:6]))
+        if all(g is None for g in groups):
+            raise RuntimeError("discover search failed")
+        owned = {normalize_text(t) for t in have}
+        fresh = [[r for r in g if normalize_text(r["title"]) not in owned] for g in groups if g]
+        for group in fresh:
+            random.shuffle(group)
+        mixed = {}
+        for turn in range(max((len(g) for g in fresh), default=0)):
+            for group in fresh:
+                if turn < len(group):
+                    mixed.setdefault(group[turn]["id"], group[turn])
+        return list(mixed.values())[:30]
 
     def add(self, video_id: str) -> int:
         result = self._service.add_inputs([f"https://music.youtube.com/watch?v={video_id}"])[0]
@@ -89,11 +144,12 @@ def _digest(token: str) -> str:
 
 
 class PhoneLink:
-    def __init__(self, folder, store: Path, reader=read_tags, desk=None) -> None:
+    def __init__(self, folder, store: Path, reader=read_tags, desk=None, syncer=None) -> None:
         self._folder = folder
         self._store = Path(store)
         self._reader = reader
         self.desk = desk
+        self.syncer = syncer
         self._lock = threading.Lock()
         self._server: ThreadingHTTPServer | None = None
         self._code = ""
@@ -149,6 +205,8 @@ class PhoneLink:
 
     def stop(self) -> None:
         server, self._server = self._server, None
+        if self.syncer is not None:
+            self.syncer.stop()
         self._code = ""
         if server is not None:
             server.shutdown()
@@ -264,15 +322,19 @@ class _Handler(BaseHTTPRequestHandler):
         return address.is_private or address.is_loopback
 
     def do_POST(self) -> None:
-        if not self._local() or self.path not in ("/pair", "/jobs"):
+        if not self._local() or self.path not in ("/pair", "/jobs", "/sync", "/discover"):
             return self._json(404, {"error": "not found"})
-        if self.path == "/jobs" and not self._allowed():
+        if self.path != "/pair" and not self._allowed():
             return self._json(401, {"error": "not paired"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 1024:
+            if not 0 < length <= (262144 if self.path in ("/sync", "/discover") else 1024):
                 raise ValueError
             body = json.loads(self.rfile.read(length))
+            if self.path == "/discover":
+                return self._discover(body)
+            if self.path == "/sync":
+                return self._sync_new(body)
             value = str(body["code" if self.path == "/pair" else "id"])
         except (ValueError, KeyError, TypeError):
             return self._json(400, {"error": "bad request"})
@@ -316,6 +378,40 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "no such job"})
         self._json(200, found)
 
+    def _discover(self, body) -> None:
+        desk = self.server.link.desk
+        artists, have = body.get("artists"), body.get("have", [])
+        if desk is None or not isinstance(artists, list) or not isinstance(have, list):
+            return self._json(400, {"error": "bad request"})
+        try:
+            found = desk.discover([str(a)[:100] for a in artists[:6]], [str(t) for t in have])
+        except Exception:
+            log.warning("phone link discover failed", exc_info=True)
+            return self._json(502, {"error": "search failed"})
+        self._json(200, {"songs": found})
+
+    def _sync_new(self, body) -> None:
+        syncer = self.server.link.syncer
+        try:
+            duration = float(body.get("duration") or 0) or None
+            key = syncer.create(str(body["name"]), str(body.get("title", ""))[:300], str(body.get("artist", ""))[:300],
+                                str(body.get("lyrics", "")), duration)
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            return self._json(400, {"error": str(exc)})
+        self._json(200, {"id": key})
+
+    def do_PUT(self) -> None:
+        parts = self.path.strip("/").split("/")
+        syncer = self.server.link.syncer
+        if not self._local() or len(parts) != 2 or parts[0] != "sync" or syncer is None:
+            return self._json(404, {"error": "not found"})
+        if not self._allowed():
+            return self._json(401, {"error": "not paired"})
+        length = self.headers.get("Content-Length", "")
+        if not length.isdecimal() or not syncer.receive(parts[1], self.rfile, int(length)):
+            return self._json(400, {"error": "upload refused"})
+        self._json(200, {})
+
     def do_GET(self) -> None:
         link = self.server.link
         if not self._local():
@@ -328,6 +424,9 @@ class _Handler(BaseHTTPRequestHandler):
         if url.path == "/search":
             return self._search(parse_qs(url.query).get("q", [""])[0])
         parts = self.path.strip("/").split("/")
+        if len(parts) == 2 and parts[0] == "sync" and link.syncer:
+            found = link.syncer.status(parts[1])
+            return self._json(200, found) if found else self._json(404, {"error": "no such job"})
         if len(parts) == 2 and parts[0] == "jobs":
             return self._job(parts[1])
         if len(parts) != 3 or parts[0] != "song":
@@ -357,5 +456,6 @@ _shared: PhoneLink | None = None
 def shared(service) -> PhoneLink:
     global _shared
     if _shared is None:
-        _shared = PhoneLink(service.output_dir, service.data_dir() / "phonelink.json", desk=Desk(service))
+        _shared = PhoneLink(service.output_dir, service.data_dir() / "phonelink.json", desk=Desk(service),
+                            syncer=SyncDesk(service))
     return _shared

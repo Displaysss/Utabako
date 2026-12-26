@@ -1,12 +1,14 @@
 import json
 import tempfile
+import time
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
-from app.core.phonelink import PhoneLink
+from app.core.phonelink import Desk, PhoneLink
+from app.core.phonesync import SyncDesk, doc_from_text
 
 
 def fake_reader(path):
@@ -77,6 +79,53 @@ class PhoneLinkTest(unittest.TestCase):
         songs = json.loads(self.call("/songs", token)[1])["songs"]
         self.assertEqual(json.loads(self.call("/jobs/7", token)[1])["song"], songs[0]["id"])
         self.assertEqual(self.call("/jobs/8", token)[0], 404)
+
+    def test_auto_sync_upload(self):
+        token = self.pair()
+        seen = []
+
+        def timer(_service, audio, job, report, _cancel):
+            seen.append((Path(audio).read_bytes(), job["title"]))
+            return "[00:01.00]歌", ""
+
+        self.link.syncer = SyncDesk(None, timer)
+        key = json.loads(self.call("/sync", token, {"name": "a.mp3", "title": "歌"})[1])["id"]
+        request = urllib.request.Request(f"http://127.0.0.1:{self.link.port}/sync/{key}", data=b"audio",
+                                         method="PUT", headers={"Authorization": f"Bearer {token}"})
+        urllib.request.urlopen(request).close()
+        for _ in range(100):
+            status = json.loads(self.call(f"/sync/{key}", token)[1])
+            if status["state"] == "done":
+                break
+            time.sleep(0.02)
+        self.assertEqual(status["lrc"], "[00:01.00]歌")
+        self.assertEqual(seen, [(b"audio", "歌")])
+        self.assertEqual(self.call("/sync", "wrong", {"name": "a.mp3"})[0], 401)
+        self.assertEqual(self.call("/sync", token, {"name": "a.exe"})[0], 400)
+
+    def test_romaji_pairs(self):
+        doc = doc_from_text("夜に駆ける\nyoru ni kakeru\n沈むように\nshizumu you ni")
+        self.assertEqual([(l.text, l.romaji) for l in doc.lines],
+                         [("夜に駆ける", "yoru ni kakeru"), ("沈むように", "shizumu you ni")])
+        self.assertEqual(len(doc_from_text("one\ntwo").lines), 2)
+
+    def test_search_and_discover(self):
+        token = self.pair()
+        calls = []
+
+        def search(query, filter=None, limit=10):
+            calls.append(query)
+            return [{"videoId": f"{query}-{n}".ljust(11, "x")[:11], "title": f"{query} {n}",
+                     "artists": [{"name": query}], "videoType": "MUSIC_VIDEO_TYPE_ATV"} for n in range(2)]
+
+        self.link.desk = Desk(None, SimpleNamespace(search=search))
+        self.call("/search?q=abc", token)
+        self.call("/search?q=ABC", token)
+        self.assertEqual(calls, ["abc"])
+        body = {"artists": ["aa", "bb"], "have": ["aa 0"]}
+        found = json.loads(self.call("/discover", token, body)[1])["songs"]
+        self.assertEqual(sorted(s["title"] for s in found), ["aa 1", "bb 0", "bb 1"])
+        self.assertEqual(self.call("/discover", "wrong", body)[0], 401)
 
     def test_forget(self):
         token = self.pair()
