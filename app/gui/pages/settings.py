@@ -10,6 +10,7 @@ from app.gui import hover
 from app.gui.context import AppContext
 from app.gui.generalsettings import GeneralSettings
 from app.gui.pages.base import Page, muted, page_header, secondary, surface
+from app.gui.phonecard import PhoneCard
 
 TABS = (("general", "General"), ("appearance", "Appearance"))
 
@@ -92,6 +93,7 @@ class SettingsPage(Page):
         glay.addWidget(card)
         self.everyday = GeneralSettings(self.ctx, lambda: self.out_label.setText(str(svc.output_dir())))
         glay.addWidget(self.everyday)
+        glay.addWidget(PhoneCard(self.ctx))
         glay.addStretch(1)
         scroll = QScrollArea()
         scroll.setFrameShape(QFrame.Shape.NoFrame)

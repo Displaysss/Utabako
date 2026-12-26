@@ -55,6 +55,7 @@ def run_gui(*, smoke: bool = False, page: str | None = None, start_queue: bool =
         return 1
     from PySide6.QtWidgets import QApplication
 
+    from app.core import phonelink
     from app.core.service import CoreService
     from app.gui import nav
     from app.gui.theme.manager import ThemeManager
@@ -83,6 +84,12 @@ def run_gui(*, smoke: bool = False, page: str | None = None, start_queue: bool =
         if smoke:
             return _smoke(app, window, theme, watch)
         window.show()
+        link = phonelink.shared(svc)
+        if link.enabled:
+            try:
+                link.start()
+            except OSError as exc:
+                window.notify(f"The iPhone link could not start: {exc}", 10000)
         if start_queue:
             if not svc.start():
                 window.notify(f"The queue is run by another Utabako ({svc.busy_reason}). Songs you add are saved and run there.", 10000)
@@ -91,6 +98,7 @@ def run_gui(*, smoke: bool = False, page: str | None = None, start_queue: bool =
     finally:
         if watch:
             watch.stop()
+        phonelink.shared(svc).stop()
         if own_service:
             svc.close()
 
