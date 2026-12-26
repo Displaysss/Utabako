@@ -9,6 +9,7 @@ Find it, download it, tag it and sing along.
 
 <p>
   <img src=".github/badges/windows.svg" alt="Available for Windows">
+  <a href="https://github.com/Displaysss/utabako-ios"><img src=".github/badges/iphone.svg" alt="Available for iPhone"></a>
   <img src=".github/badges/python.svg" alt="Python">
   <img src=".github/badges/qt.svg" alt="PySide6">
   <img src=".github/badges/ytdlp.svg" alt="yt-dlp">
@@ -18,7 +19,7 @@ Find it, download it, tag it and sing along.
   <img src=".github/badges/lrclib.svg" alt="LRCLIB">
 </p>
 
-[Features](#features) · [Install](#install) · [Shortcuts](#shortcuts) · [Build](#build) · [Credits](#credits)
+[Features](#features) · [Install](#install) · [iPhone](#iphone) · [Shortcuts](#shortcuts) · [Build](#build) · [Credits](#credits)
 
 <br>
 
@@ -75,6 +76,16 @@ For automatic lyric sync (optional):
 ```powershell
 python -m pip install -r requirements-sync.txt
 ```
+
+## iPhone
+
+[Utabako for iPhone](https://github.com/Displaysss/utabako-ios) can get songs from this PC, download new ones and time lyrics with its help.
+
+1. Put both devices on the same home Wi-Fi.
+2. On your PC, open **Settings**, turn on **Let my iPhone get and download songs over home Wi-Fi** and show a pairing code.
+3. On your iPhone, open **Settings → Get songs from my PC** and enter the address and the 6-digit code.
+
+The connection is plain HTTP, so don't pair on public Wi-Fi.
 
 ## Shortcuts
 
