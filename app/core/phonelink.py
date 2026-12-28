@@ -67,15 +67,56 @@ class Desk:
         self._service = service
         self._backend = backend
         self._cache: dict[tuple[str, str], list] = {}
+        self._charts = backend
+        self._home: tuple[float, dict] | None = None
+
+    def _ytm(self):
+        from app.core.meta import ytm
+
+        if self._backend is None:
+            self._backend = ytm.RealBackend()
+        return self._backend
+
+    def albums(self, text: str) -> list[dict]:
+        from app.core.meta import ytm
+
+        return ytm.search_albums(self._ytm(), text)
+
+    def album(self, browse_id: str) -> list[dict]:
+        from app.core.meta import ytm
+
+        return self._rows(ytm.album_tracks(self._ytm(), browse_id))
+
+    def home(self) -> dict:
+        from app.core.meta import ytm
+
+        if self._home and time.monotonic() - self._home[0] < 3600:
+            return self._home[1]
+        if self._charts is None:
+            self._charts = ytm.RealBackend(location="JP")
+        try:
+            explore = self._charts.get_explore() or {}
+        except Exception:
+            log.warning("new releases failed", exc_info=True)
+            explore = {}
+        try:
+            top = self._rows(ytm.top_songs(self._charts, explore, "JP"))
+        except Exception:
+            log.warning("top songs failed", exc_info=True)
+            top = []
+        found = {"top": top, "releases": ytm.new_releases(explore)}
+        if not found["top"] and not found["releases"]:
+            raise RuntimeError("nothing to show")
+        if found["top"] and found["releases"]:
+            self._home = (time.monotonic(), found)
+        return found
 
     def _find(self, text: str, kind: str = "songs") -> list:
         from app.core.meta import ytm
 
         key = (kind, text.casefold())
         if key not in self._cache:
-            if self._backend is None:
-                self._backend = ytm.RealBackend()
-            found = ytm.search_songs(self._backend, text, limit=20, kind=kind)
+            found = ytm.search_songs(self._ytm(), text, limit=20, kind=kind)
             if len(self._cache) >= 100:
                 self._cache.clear()
             self._cache[key] = found
@@ -386,6 +427,39 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json(502, {"error": "search failed"})
         self._json(200, {"songs": found})
 
+    def _albums(self, text: str) -> None:
+        desk = self.server.link.desk
+        if desk is None or not text.strip() or len(text) > 300:
+            return self._json(400, {"error": "bad request"})
+        try:
+            found = desk.albums(text.strip())
+        except Exception:
+            log.warning("phone link album search failed", exc_info=True)
+            return self._json(502, {"error": "search failed"})
+        self._json(200, {"songs": found})
+
+    def _album(self, browse_id: str) -> None:
+        desk = self.server.link.desk
+        if desk is None or not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", browse_id):
+            return self._json(400, {"error": "bad request"})
+        try:
+            found = desk.album(browse_id)
+        except Exception:
+            log.warning("phone link could not open album %s", browse_id, exc_info=True)
+            return self._json(502, {"error": "could not open the album"})
+        self._json(200, {"songs": found})
+
+    def _discover_home(self) -> None:
+        desk = self.server.link.desk
+        if desk is None:
+            return self._json(400, {"error": "bad request"})
+        try:
+            found = desk.home()
+        except Exception:
+            log.warning("phone link home failed", exc_info=True)
+            return self._json(502, {"error": "could not get the charts"})
+        self._json(200, found)
+
     def _job(self, number: str) -> None:
         link = self.server.link
         found = link.job(int(number)) if link.desk and number.isdecimal() and len(number) < 12 else None
@@ -438,7 +512,13 @@ class _Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == "/search":
             return self._search(parse_qs(url.query).get("q", [""])[0])
+        if url.path == "/home":
+            return self._discover_home()
+        if url.path == "/albums":
+            return self._albums(parse_qs(url.query).get("q", [""])[0])
         parts = self.path.strip("/").split("/")
+        if len(parts) == 2 and parts[0] == "album":
+            return self._album(parts[1])
         if len(parts) == 2 and parts[0] == "sync" and link.syncer:
             found = link.syncer.status(parts[1])
             return self._json(200, found) if found else self._json(404, {"error": "no such job"})

@@ -25,8 +25,9 @@ class YtmBackend(Protocol):
 
 class RealBackend:
 
-    def __init__(self) -> None:
+    def __init__(self, location: str = "") -> None:
         self._api = None
+        self._location = location
 
     def _client(self):
         if self._api is None:
@@ -34,7 +35,7 @@ class RealBackend:
                 from ytmusicapi import YTMusic
             except ImportError as exc:
                 raise YtmError("ytmusicapi is not installed: pip install ytmusicapi") from exc
-            self._api = YTMusic()
+            self._api = YTMusic(location=self._location)
         return self._api
 
     def _call(self, name: str, *args, **kwargs):
@@ -56,6 +57,15 @@ class RealBackend:
 
     def get_album(self, browse_id):
         return self._call("get_album", browse_id)
+
+    def get_explore(self):
+        return self._call("get_explore")
+
+    def get_charts(self, country):
+        return self._call("get_charts", country)
+
+    def get_playlist(self, playlist_id, limit=20):
+        return self._call("get_playlist", playlist_id, limit=limit)
 
 
 def _call_key(method: str, args: dict) -> str:
@@ -251,6 +261,55 @@ def parse_song(data: dict) -> TrackMeta | None:
         source_kind=source_kind(vd.get("musicVideoType")),
         cover_url=best_thumbnail((vd.get("thumbnail") or {}).get("thumbnails")),
     )
+
+
+def _album_rows(rows: Any) -> list[dict]:
+    albums = {}
+    for row in rows or []:
+        if isinstance(row, dict) and row.get("browseId") and row.get("title"):
+            parts = (row.get("type"), str(row.get("year") or ""))
+            albums.setdefault(row["browseId"], {
+                "id": row["browseId"], "title": row["title"].strip(), "artist": ", ".join(_names(row.get("artists"))),
+                "detail": " · ".join(p for p in parts if p), "cover": best_thumbnail(row.get("thumbnails")) or ""})
+    return list(albums.values())
+
+
+def search_albums(backend: YtmBackend, query: str, *, limit: int = 20) -> list[dict]:
+    return _album_rows(backend.search(query, "albums", limit))
+
+
+def new_releases(explore: dict) -> list[dict]:
+    return _album_rows(explore.get("new_releases"))
+
+
+def _songs(rows: Any) -> list[TrackMeta]:
+    playable = [r for r in rows or [] if isinstance(r, dict) and r.get("videoType") != "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"]
+    return [meta for meta in map(parse_search_song, playable) if meta]
+
+
+def top_songs(backend, explore: dict, country: str) -> list[TrackMeta]:
+    for name in ("top_songs", "trending"):
+        found = _songs((explore.get(name) or {}).get("items"))
+        if found:
+            return found[:20]
+    charts = (backend.get_charts(country) or {}).get("videos") or []
+    if not charts:
+        return []
+    return _songs((backend.get_playlist(charts[0]["playlistId"], limit=20) or {}).get("tracks"))[:20]
+
+
+def album_tracks(backend: YtmBackend, browse_id: str) -> list[TrackMeta]:
+    album = backend.get_album(browse_id) or {}
+    cover = best_thumbnail(album.get("thumbnails"))
+    out = []
+    for row in album.get("tracks") or []:
+        meta = parse_search_song(row) if row.get("isAvailable", True) else None
+        if meta:
+            meta.album = album.get("title") or meta.album
+            meta.artists = meta.artists or _names(album.get("artists"))
+            meta.cover_url = meta.cover_url or cover
+            out.append(meta)
+    return out
 
 
 def find_album_track(album: dict, video_id: str | None, title: str | None = None) -> dict | None:
