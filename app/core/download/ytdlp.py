@@ -277,8 +277,8 @@ def _default_factory(options: dict) -> ContextManager[Any]:
 
 
 def build_options(audio_format: str | None, work_dir: Path, tracker: _Tracker | None = None, *, ffmpeg_location: str | None = None,
-                  retries: int = 3, timeout: float = 25.0, js_runtimes: dict | None = None) -> dict:
-    opts = dict(dlopts.download_options(audio_format))
+                  retries: int = 3, timeout: float = 25.0, js_runtimes: dict | None = None, quality: str | None = None) -> dict:
+    opts = dict(dlopts.download_options(audio_format, quality))
     opts.update({
         "outtmpl": {"default": str(work_dir / "%(id)s.%(ext)s")},
         "noplaylist": True,
@@ -366,6 +366,7 @@ def download_audio(
     ydl_factory: Callable[[dict], ContextManager[Any]] | None = None,
     allow_any_url: bool = False,
     js_runtimes: dict | None = None,
+    quality: str | None = None,
 ) -> DownloadResult:
     started = time.monotonic()
     url, video_id = source_url(source, allow_any_url)
@@ -397,7 +398,7 @@ def download_audio(
 
     tracker = _Tracker(on_progress, cancel, bus, job_id, min_interval)
     options = build_options(ext, work, tracker, ffmpeg_location=ffmpeg_location, retries=retries, timeout=timeout,
-                           js_runtimes=js_runtimes)
+                           js_runtimes=js_runtimes, quality=quality)
     factory = ydl_factory or _default_factory
     try:
         tracker.emit(DownloadProgress("starting", 0.0, message="reading the video page"), force=True)

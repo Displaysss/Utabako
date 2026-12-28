@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from app.core.download_options import MP3_QUALITIES
 from app.core.phonesync import SyncDesk
 
 log = logging.getLogger(__name__)
@@ -170,7 +171,7 @@ class Desk:
                     mixed.setdefault(group[turn]["id"], group[turn])
         return list(mixed.values())[:30]
 
-    def add(self, video_id: str) -> int:
+    def add(self, video_id: str, quality: str = "") -> int:
         from app.core.download.queue import input_key
         from app.core.models import JobState
 
@@ -178,7 +179,8 @@ class Desk:
             if (input_key(row.input) == f"v:{video_id}" and row.path.lower().endswith(EXTENSIONS)
                     and Path(row.path).is_file() and Path(row.path).is_relative_to(self._service.output_dir())):
                 return row.id
-        result = self._service.add_inputs([f"https://music.youtube.com/watch?v={video_id}"])[0]
+        options = {"format": "mp3", "quality": quality} if quality in MP3_QUALITIES else None
+        result = self._service.add_inputs([f"https://music.youtube.com/watch?v={video_id}"], options)[0]
         if not result.ok:
             raise ValueError(result.error)
         return int(result.job.id)
@@ -395,7 +397,7 @@ class _Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError):
             return self._json(400, {"error": "bad request"})
         if self.path == "/jobs":
-            return self._queue(value)
+            return self._queue(value, str(body.get("quality", "")))
         code = value
         token = self.server.link.pair(code)
         if token is None:
@@ -405,12 +407,12 @@ class _Handler(BaseHTTPRequestHandler):
     def _allowed(self) -> bool:
         return self.server.link.allows(self.headers.get("Authorization", "").removeprefix("Bearer "))
 
-    def _queue(self, video_id: str) -> None:
+    def _queue(self, video_id: str, quality: str = "") -> None:
         desk = self.server.link.desk
         if desk is None or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
             return self._json(400, {"error": "bad request"})
         try:
-            job_id = desk.add(video_id)
+            job_id = desk.add(video_id, quality) if quality in MP3_QUALITIES else desk.add(video_id)
         except Exception:
             log.warning("phone link could not queue %s", video_id, exc_info=True)
             return self._json(500, {"error": "could not queue the song"})

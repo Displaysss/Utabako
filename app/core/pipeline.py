@@ -541,7 +541,7 @@ def run_job(svc: Services, job: Job, ctx) -> dict:
 
     try:
         res = ytdlp.download_audio(
-            meta.video_id, stage, stem=stem, audio_format=fmt, on_progress=on_progress, cancel=ctx.cancel,
+            meta.video_id, stage, stem=stem, audio_format=fmt, quality=o.get("quality"), on_progress=on_progress, cancel=ctx.cancel,
             ffmpeg_location=svc.ffmpeg_location, on_exists="rename", retries=settings.http_retries, timeout=settings.http_timeout,
             js_runtimes=svc.js_runtimes, ydl_factory=svc.ydl_factory, min_interval=svc.min_interval,
             allow_any_url=bool(o.get("allow_any_url")))

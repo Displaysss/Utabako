@@ -555,7 +555,7 @@ def make_download_runner(settings, *, ffmpeg_location: str | None = None, js_run
             ctx.report(p.stage, p.percent, p.message, speed=p.speed, eta=p.eta, downloaded=p.downloaded, total=p.total)
 
         res = ytdlp.download_audio(
-            job.input, out, stem=o.get("name") or None, audio_format=o.get("format") or settings.audio_format,
+            job.input, out, stem=o.get("name") or None, audio_format=o.get("format") or settings.audio_format, quality=o.get("quality"),
             on_progress=on_progress, cancel=ctx.cancel, ffmpeg_location=ffmpeg_location, on_exists=o.get("exists") or "rename",
             retries=settings.http_retries, timeout=settings.http_timeout, js_runtimes=js_runtimes,
             ydl_factory=ydl_factory, min_interval=min_interval, allow_any_url=bool(o.get("allow_any_url")))
